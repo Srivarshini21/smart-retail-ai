@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container admin-users-page">
+    <style>
+        .admin-users-page {
+            max-width: 1500px;
+            margin-top: 42px;
+        }
+        .users-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .users-head h1 {
+            margin: 0;
+            color: #0f172a;
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.05;
+        }
+        .users-head p {
+            max-width: 760px;
+            margin: 10px 0 0;
+            color: #64748b;
+            line-height: 1.65;
+        }
+        .users-kpi-grid,
+        .users-layout {
+            display: grid;
+            gap: 16px;
+        }
+        .users-kpi-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin-bottom: 18px;
+        }
+        .user-kpi,
+        .users-panel {
+            border: 1px solid rgba(148, 163, 184, .24);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .96);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
+        }
+        .user-kpi {
+            padding: 18px;
+        }
+        .user-kpi span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+        .user-kpi strong {
+            display: block;
+            margin-top: 8px;
+            color: #0f172a;
+            font-size: 28px;
+            line-height: 1;
+        }
+        .user-kpi small {
+            display: block;
+            margin-top: 8px;
+            color: #64748b;
+        }
+        .users-layout {
+            grid-template-columns: 1fr;
+            align-items: start;
+        }
+        .users-panel {
+            padding: 20px;
+        }
+        .users-toolbar {
+            display: grid;
+            grid-template-columns: minmax(240px, 1fr) 190px auto;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .user-table-wrap {
+            overflow: auto;
+        }
+        .role-pill,
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .role-pill.admin {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-pill {
+            background: #ecfeff;
+            color: #0e7490;
+        }
+        .user-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .side-stack {
+            display: grid;
+            gap: 16px;
+        }
+        .alert-list,
+        .audit-list {
+            display: grid;
+            gap: 10px;
+            max-height: 420px;
+            overflow: auto;
+        }
+        .compact-row {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .compact-row strong,
+        .compact-row span {
+            display: block;
+        }
+        .compact-row span {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        .user-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2100;
+            display: none;
+            place-items: center;
+            padding: 22px;
+            background: rgba(15, 23, 42, .5);
+        }
+        .user-modal.open {
+            display: grid;
+        }
+        .user-modal-card {
+            width: min(760px, 100%);
+            max-height: 88vh;
+            overflow: auto;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 30px 80px rgba(15, 23, 42, .28);
+            padding: 24px;
+        }
+        .modal-grid,
+        .order-list,
+        .activity-list {
+            display: grid;
+            gap: 10px;
+        }
+        .modal-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: 16px 0;
+        }
+        .modal-stat {
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .modal-stat span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .modal-stat strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 22px;
+        }
+        @media (max-width: 1100px) {
+            .users-kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .users-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 720px) {
+            .users-head,
+            .users-toolbar {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+            .users-kpi-grid,
+            .modal-grid {
+                grid-template-columns: 1fr;
+            }
+            .user-actions {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+
+    <div class="users-head">
+        <div>
+            <h1>Users & Customers</h1>
+            <p>One streamlined module for account oversight, customer activity, order history, spend, suspicious behavior, and audit visibility.</p>
+        </div>
+        <button class="btn btn-outline" type="button" onclick="refreshUsers()">Refresh</button>
+    </div>
+
+    <div class="users-kpi-grid">
+        <div class="user-kpi"><span>Total Accounts</span><strong id="totalUsers">-</strong><small>Admins and customers</small></div>
+        <div class="user-kpi"><span>Customers</span><strong id="customerUsers">-</strong><small>Shopping accounts</small></div>
+        <div class="user-kpi"><span>Active 30d</span><strong id="activeUsers">-</strong><small>Recent account activity</small></div>
+        <div class="user-kpi"><span>Customer Revenue</span><strong id="totalRevenue">-</strong><small>Non-cancelled order value</small></div>
+    </div>
+
+    <div class="users-layout">
+        <div class="users-panel">
+            <div class="users-toolbar">
+                <input id="searchInput" type="search" placeholder="Search users by name, email, phone, or role..." />
+                <select id="sortBy">
+                    <option value="newest">Newest first</option>
+                    <option value="orders">Most orders</option>
+                    <option value="spent">Highest spend</option>
+                    <option value="activity">Recent activity</option>
+                </select>
+                <button class="btn btn-outline" type="button" onclick="resetFilters()">Clear</button>
+            </div>
+
+            <div class="user-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                            <th>Orders</th>
+                            <th style="text-align:right;">Spent</th>
+                            <th>Last Activity</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <tr><td colspan="7" style="text-align:center;color:#64748b;">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="userModal" class="user-modal" role="dialog" aria-modal="true">
+    <div class="user-modal-card">
+        <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;">
+            <div>
+                <h2 id="userModalTitle" style="margin:0;">User Activity</h2>
+                <p id="userModalSubtitle" class="muted" style="margin:6px 0 0;"></p>
+            </div>
+            <button class="btn btn-outline" type="button" onclick="closeUserModal()">Close</button>
+        </div>
+        <div id="userModalContent" style="margin-top:18px;"></div>
+    </div>
+</div>
+
+<script>
+let allUsers = [];
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function formatDate(value) {
+    if (!value) return 'Never';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'N/A';
+    return date.toLocaleDateString();
+}
+
+function formatDateTime(value) {
+    if (!value) return 'Never';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'N/A';
+    return date.toLocaleString();
+}
+
+function formatMoney(value) {
+    return 'Rs ' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
+
+function rolesText(user) {
+    return (user.roles || []).join(' ');
+}
+
+function refreshStats(users) {
+    const customers = users.filter(user => !user.is_admin);
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const active = users.filter(user => user.last_activity && new Date(user.last_activity) > thirtyDaysAgo);
+    const revenue = customers.reduce((sum, user) => sum + Number(user.total_spent || 0), 0);
+
+    document.getElementById('totalUsers').textContent = users.length;
+    document.getElementById('customerUsers').textContent = customers.length;
+    document.getElementById('activeUsers').textContent = active.length;
+    document.getElementById('totalRevenue').textContent = formatMoney(revenue);
+}
+
+function filteredUsers() {
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+    const sortBy = document.getElementById('sortBy').value;
+    let users = [...allUsers];
+
+    if (search) {
+        users = users.filter(user => {
+            const haystack = [
+                user.name,
+                user.email,
+                user.phone,
+                rolesText(user)
+            ].join(' ').toLowerCase();
+            return haystack.includes(search);
+        });
+    }
+
+    users.sort((a, b) => {
+        if (sortBy === 'orders') return Number(b.order_count || 0) - Number(a.order_count || 0);
+        if (sortBy === 'spent') return Number(b.total_spent || 0) - Number(a.total_spent || 0);
+        if (sortBy === 'activity') return new Date(b.last_activity || 0) - new Date(a.last_activity || 0);
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
+
+    return users;
+}
+
+function renderUsers() {
+    const users = filteredUsers();
+    const tbody = document.getElementById('usersTable');
+    if (!users.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">No users match the current filters.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = users.map(user => {
+        const roles = user.roles && user.roles.length ? user.roles : [user.is_admin ? 'admin' : 'customer'];
+        return `
+            <tr>
+                <td>
+                    <strong>${escapeHtml(user.name)}</strong>
+                    <div class="muted">${escapeHtml(user.email)}</div>
+                    <div class="muted">${escapeHtml(user.phone || 'No phone')}</div>
+                </td>
+                <td>${roles.map(role => `<span class="role-pill ${role === 'admin' ? 'admin' : ''}">${escapeHtml(role)}</span>`).join(' ')}</td>
+                <td>${formatDate(user.created_at)}</td>
+                <td><span class="status-pill">${Number(user.order_count || 0)} orders</span></td>
+                <td style="text-align:right;font-weight:800;">${formatMoney(user.total_spent)}</td>
+                <td>${formatDate(user.last_activity)}</td>
+                <td>
+                    <div class="user-actions">
+                        <button class="btn btn-outline btn-small" type="button" onclick="viewUserActivity(${user.id})">View</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+async function loadUsers() {
+    const response = await fetch('/api/admin/users');
+    if (!response.ok) throw new Error('Unable to load users');
+    const data = await response.json();
+    allUsers = Array.isArray(data.users) ? data.users : [];
+    refreshStats(allUsers);
+    renderUsers();
+}
+
+async function viewUserActivity(userId) {
+    const user = allUsers.find(item => item.id === userId);
+    document.getElementById('userModalTitle').textContent = user ? user.name : 'User Activity';
+    document.getElementById('userModalSubtitle').textContent = user ? user.email : '';
+    document.getElementById('userModalContent').innerHTML = '<p class="muted">Loading activity...</p>';
+    document.getElementById('userModal').classList.add('open');
+
+    try {
+        const response = await fetch(`/api/admin/users/${userId}/activity`);
+        const data = await response.json();
+        const activities = data.recent_activities || [];
+        const orders = data.recent_orders || [];
+
+        document.getElementById('userModalContent').innerHTML = `
+            <div class="modal-grid">
+                <div class="modal-stat"><span>Logins 30d</span><strong>${Number(data.login_count || 0)}</strong></div>
+                <div class="modal-stat"><span>Orders 30d</span><strong>${Number(data.orders_count || 0)}</strong></div>
+                <div class="modal-stat"><span>Spent 30d</span><strong>${formatMoney(data.total_spent)}</strong></div>
+            </div>
+            <h3>Recent Orders</h3>
+            <div class="order-list">
+                ${orders.length ? orders.map(order => `
+                    <div class="compact-row" style="display:flex;justify-content:space-between;gap:12px;">
+                        <div>
+                            <strong>${escapeHtml(order.order_number)}</strong>
+                            <span>${formatDate(order.created_at)} - ${escapeHtml(order.status || 'Unknown')} - ${escapeHtml(order.payment_status || 'Unknown')}</span>
+                        </div>
+                        <strong>${formatMoney(order.total_amount)}</strong>
+                    </div>
+                `).join('') : '<p class="muted">No orders yet.</p>'}
+            </div>
+            <h3 style="margin-top:18px;">Recent Activity</h3>
+            <div class="activity-list">
+                ${activities.length ? activities.map(activity => `
+                    <div class="compact-row">
+                        <strong>${escapeHtml(activity.type)}</strong>
+                        <span>${escapeHtml(activity.details || '')}</span>
+                        <span>${formatDateTime(activity.timestamp)}</span>
+                    </div>
+                `).join('') : '<p class="muted">No recent activity.</p>'}
+            </div>
+        `;
+    } catch (error) {
+        document.getElementById('userModalContent').innerHTML = '<p class="muted">Unable to load user activity.</p>';
+    }
+}
+
+function closeUserModal() {
+    document.getElementById('userModal').classList.remove('open');
+}
+
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('sortBy').value = 'newest';
+    renderUsers();
+}
+
+async function refreshUsers() {
+    await loadUsers();
+}
+
+document.getElementById('searchInput').addEventListener('input', renderUsers);
+document.getElementById('sortBy').addEventListener('change', renderUsers);
+document.getElementById('userModal').addEventListener('click', event => {
+    if (event.target.id === 'userModal') closeUserModal();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeUserModal();
+});
+
+refreshUsers().catch(() => {
+    document.getElementById('usersTable').innerHTML = '<tr><td colspan="7" style="text-align:center;color:#dc2626;">Unable to load users.</td></tr>';
+});
+setInterval(refreshUsers, 60000);
+</script>
+{% endblock %}

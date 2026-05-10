@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% from 'store_components.html' import product_card %}
+
+{% block content %}
+<section
+  class="container section product-page"
+  data-recent-product
+  data-product-id="{{ product.id }}"
+  data-product-name="{{ product.name|e }}"
+  data-product-category="{{ product.category|e }}"
+  data-product-price="{{ product.price }}"
+  data-product-image="{{ product.image|e }}"
+  data-product-uploaded="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+>
+  <div class="product-detail-shell premium-product-shell">
+    <div class="product-media-panel premium-media-panel">
+      <div class="product-gallery-main">
+        <img
+          src="{{ product.image }}"
+          alt="{{ product.name }}"
+          data-smart-image
+          data-product-id="{{ product.id }}"
+          data-product-name="{{ product.name|e }}"
+          data-product-category="{{ product.category|e }}"
+          data-uploaded-image="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+        />
+      </div>
+      <div class="product-thumbnail-row">
+        <button type="button" class="active">
+          <img
+            src="{{ product.image }}"
+            alt="{{ product.name }} thumbnail"
+            data-smart-image
+            data-product-id="{{ product.id }}"
+            data-product-name="{{ product.name|e }}"
+            data-product-category="{{ product.category|e }}"
+            data-uploaded-image="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+          />
+        </button>
+        {% for item in recommendations[:3] %}
+        <button type="button">
+          <img
+            src="{{ item.image }}"
+            alt="{{ item.name }} thumbnail"
+            data-smart-image
+            data-product-id="{{ item.id }}"
+            data-product-name="{{ item.name|e }}"
+            data-product-category="{{ item.category|e }}"
+            data-uploaded-image="{% if item.image_url or item.image_blob_name %}1{% else %}0{% endif %}"
+          />
+        </button>
+        {% endfor %}
+      </div>
+      <div class="product-media-badges">
+        <span>{{ product.rating }} / 5 rating</span>
+        <span>{{ product.review_count }} reviews</span>
+      </div>
+    </div>
+
+    <div class="product-purchase-panel">
+      <div class="product-title-block">
+        <span class="category">{{ product.category }}</span>
+        <h1>{{ product.name }}</h1>
+        <p>{{ product.description }}</p>
+      </div>
+
+      <div class="rating-review-row">
+        <span class="rating-pill">{{ product.rating }} / 5</span>
+        <span>{{ product.review_count }} verified reviews</span>
+        <span>{{ product.delivery_info }}</span>
+      </div>
+
+      <div class="price-row premium-price-row">
+        <div>
+          <strong>&#8377;{{ '%.0f'|format(product.price) }}</strong>
+          <span>Inclusive of current offer pricing</span>
+        </div>
+        <span class="status-badge success-badge">{{ product.stock }} in stock</span>
+      </div>
+
+      <div class="detail-chip-row">
+        <span>Secure checkout</span>
+        <span>Easy returns</span>
+        <span>AI shopping help</span>
+      </div>
+
+      <div class="detail-options">
+        <h3>Select option</h3>
+        <div class="size-chip-row">
+          {% for size in product.size_options %}
+          <span class="size-display-chip">{{ size }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="detail-actions premium-detail-actions">
+        <form method="post" action="/cart/add/{{ product.id }}" class="detail-cart-form">
+          <label class="qty-control large">
+            <span>Qty</span>
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" />
+          </label>
+          <button class="btn" type="submit">Add to Cart</button>
+        </form>
+        <form method="post" action="/wishlist/add/{{ product.id }}">
+          <button class="btn btn-outline" type="submit">Wishlist</button>
+        </form>
+      </div>
+
+      <form method="post" action="/checkout" class="checkout-form detail-checkout-form premium-checkout-panel">
+        <input type="hidden" name="product_id" value="{{ product.id }}" />
+        <div class="section-head compact-head">
+          <div>
+            <h2>Buy now</h2>
+            <p>Complete delivery details for this product order.</p>
+          </div>
+        </div>
+        <div class="grid-two">
+          <label>
+            Quantity
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" required />
+          </label>
+          <label>
+            Size / Option
+            <select name="size" required>
+              {% for size in product.size_options %}
+              <option value="{{ size }}">{{ size }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <input type="text" name="customer_name" placeholder="Full Name" required />
+        <input type="text" name="phone" placeholder="Phone Number" required />
+        <textarea name="address" placeholder="Delivery Address" required></textarea>
+        <div class="grid-three">
+          <input type="text" name="city" placeholder="City" required />
+          <input type="text" name="state" placeholder="State" required />
+          <input type="text" name="pincode" placeholder="Pincode" required />
+        </div>
+        <div class="payment-box">
+          <label><input type="radio" name="payment_method" value="Online" checked /> Online Payment</label>
+          <label><input type="radio" name="payment_method" value="COD" /> Cash on Delivery</label>
+          <p class="muted">Demo payment marks online orders as paid instantly.</p>
+        </div>
+        <button class="btn" type="submit">Place Order</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% if recommendations %}
+<section class="container section">
+  <div class="section-head">
+    <div>
+      <span class="tag">Similar products</span>
+      <h2>You may also like</h2>
+      <p>Smart recommendations from nearby styles and buying patterns.</p>
+    </div>
+  </div>
+  <div class="product-grid mini-grid">
+    {% for item in recommendations %}
+      {{ product_card(item) }}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if frequently_bought %}
+<section class="container section">
+  <div class="section-head">
+    <div>
+      <span class="tag">Frequently bought together</span>
+      <h2>Complete the basket</h2>
+      <p>Products customers often pair with this item.</p>
+    </div>
+  </div>
+  <div class="product-grid mini-grid">
+    {% for item in frequently_bought %}
+      {{ product_card(item) }}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="container section recently-viewed-section">
+  <div class="section-head">
+    <div>
+      <span class="tag">Recently viewed</span>
+      <h2>Continue browsing</h2>
+    </div>
+  </div>
+  <div class="product-grid mini-grid recently-viewed-grid" data-recently-viewed></div>
+</section>
+{% endblock %}

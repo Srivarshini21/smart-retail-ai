@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopNova</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body data-current-product-id="{{ current_product_id or '' }}" class="{% if user and user.is_admin %}with-admin-sidebar{% endif %}">
+
+{% if user and user.is_admin %}
+<div id="admin-sidebar" class="admin-sidebar">
+    <div class="sidebar-header">
+        <span class="sidebar-logo">SN</span>
+        <div>
+            <h2>ShopNova Ops</h2>
+            <p>Retail Command</p>
+        </div>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Dashboard</div>
+        <a href="/admin"><span>OV</span><span>Overview</span></a>
+        <a href="/admin/sentiment"><span>RV</span><span>Review Sentiment</span></a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">AI Modules</div>
+        <a href="/admin/ai-agent"><span>AI</span><span>Admin AI Agent</span></a>
+        <a href="/admin/forecast"><span>FC</span><span>Demand Forecasting</span></a>
+        <a href="/admin/anomaly"><span>AD</span><span>Anomaly Detection</span></a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Store Management</div>
+        <a href="/admin/products"><span>PR</span><span>Products</span></a>
+        <a href="/admin/inventory"><span>IN</span><span>Inventory</span></a>
+        <a href="/admin/orders"><span>OR</span><span>Orders</span></a>
+        <a href="/admin/payments"><span>PY</span><span>Payments</span></a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Users & CRM</div>
+        <a href="/admin/users"><span>US</span><span>Users & Customers</span></a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Account</div>
+        <a href="/logout"><span>LO</span><span>Logout</span></a>
+    </div>
+</div>
+
+<button id="toggle-sidebar" class="sidebar-toggle" title="Close Menu">x</button>
+<div id="sidebar-overlay" class="sidebar-overlay" style="display: none;"></div>
+{% endif %}
+
+<header class="navbar glass-nav store-header">
+    <div class="container nav-inner store-nav-inner">
+        <a href="/" class="brand premium-brand" aria-label="ShopNova home">
+            <span class="brand-mark">SN</span>
+            <span class="brand-copy">Shop<small>Nova</small></span>
+        </a>
+
+        {% if user and user.is_admin %}
+        <nav class="admin-top-nav">
+            <a href="/">Storefront</a>
+            <a href="/admin">Admin Panel</a>
+        </nav>
+        <div class="nav-actions">
+            <span class="welcome">Hi, {{ user.name }}</span>
+            <a class="btn btn-outline" href="/logout">Logout</a>
+        </div>
+        {% else %}
+        <button class="mobile-nav-toggle" type="button" aria-label="Toggle navigation" data-mobile-nav-toggle>
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="customer-nav" data-customer-nav>
+            <a href="/">Home</a>
+            <div class="nav-category-wrap">
+                <button class="nav-category-toggle" type="button" data-category-toggle aria-expanded="false">
+                    Categories
+                    <span class="nav-caret" aria-hidden="true"></span>
+                </button>
+                <div class="category-mega-menu" data-category-menu>
+                    <div class="mega-menu-head">
+                        <strong>Shop by category</strong>
+                        <span>Curated departments from the live catalog</span>
+                    </div>
+                    <div class="mega-category-grid">
+                        {% for category in store_categories %}
+                        <a class="mega-category-card" href="/products?category={{ category.slug }}">
+                            <img src="{{ category.image }}" alt="{{ category.name }}" loading="lazy" />
+                            <span>
+                                <strong>{{ category.name }}</strong>
+                                <small>{{ category.hint }}</small>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% if user %}
+                <a href="/orders">Orders</a>
+            {% endif %}
+        </nav>
+
+        <div class="nav-actions store-actions">
+            <a class="nav-icon-link" href="/wishlist" title="Wishlist" aria-label="Wishlist">
+                <span class="nav-svg-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.7C.9 7.5 3.2 4 6.8 4c2 0 3.5 1 4.4 2.4C12.1 5 13.6 4 15.6 4c3.6 0 5.9 3.5 4 7.3C19 15.6 12 20 12 20Z"/></svg>
+                </span>
+                <span>Wishlist</span>
+            </a>
+            <a class="nav-icon-link" href="/cart" title="Cart" aria-label="Cart">
+                <span class="nav-svg-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M6.3 6h15l-1.7 8.4a2 2 0 0 1-2 1.6H8.2a2 2 0 0 1-2-1.7L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+                </span>
+                <span>Cart</span>
+            </a>
+            {% if user %}
+            <details class="account-menu">
+                <summary class="nav-icon-link account-summary">
+                    <span class="nav-svg-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    </span>
+                    <span>Account</span>
+                </summary>
+                <div class="account-dropdown">
+                    <strong>{{ user.name }}</strong>
+                    <a href="/profile">Profile</a>
+                    <a href="/orders">Orders</a>
+                    <a href="/logout">Logout</a>
+                </div>
+            </details>
+            {% else %}
+                <a class="btn btn-outline" href="/login">Login</a>
+                <a class="btn" href="/register">Join</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</header>
+
+{% block content %}{% endblock %}
+
+{% if not (user and user.is_admin) %}
+<footer class="store-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <a href="/" class="brand premium-brand">
+                <span class="brand-mark">SN</span>
+                <span class="brand-copy">Shop<small>Nova</small></span>
+            </a>
+            <p>Premium fashion, beauty, gadgets, home essentials, groceries and activewear with smart retail assistance built in.</p>
+            <div class="social-row" aria-label="Social media links">
+                <a href="#" aria-label="Instagram">IG</a>
+                <a href="#" aria-label="Facebook">FB</a>
+                <a href="#" aria-label="X">X</a>
+                <a href="#" aria-label="YouTube">YT</a>
+            </div>
+        </div>
+        <div>
+            <h3>Store</h3>
+            <a href="/products">All Products</a>
+            <a href="/wishlist">Wishlist</a>
+            <a href="/cart">Cart</a>
+        </div>
+        <div>
+            <h3>Customer Care</h3>
+            <a href="/orders">Orders</a>
+            <a href="/profile">Account</a>
+            <a href="#">Returns & Delivery</a>
+        </div>
+        <form class="newsletter-box">
+            <h3>Style Notes</h3>
+            <p>New arrivals, beauty drops, electronics deals and category edits.</p>
+            <div>
+                <input type="email" placeholder="Email address" aria-label="Email address" />
+                <button class="btn btn-small" type="submit">Subscribe</button>
+            </div>
+        </form>
+    </div>
+    <div class="container footer-bottom">
+        <span>Copyright 2026 ShopNova. All rights reserved.</span>
+        <span>Secure checkout. Fast delivery. Smart shopping assistance.</span>
+    </div>
+</footer>
+{% endif %}
+
+<div id="chatbot-widget" class="chatbot-widget">
+    <div id="chatbot-hint" class="chatbot-hint">Ask ShopNova Assistant</div>
+
+    <div id="chatbot-panel" class="chatbot-panel hidden" aria-live="polite">
+        <div class="chat-header">
+            <div class="chat-header-top">
+                <div class="chat-brand-wrap">
+                    <div class="chat-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M8 7h8a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H9l-5 3v-5a4 4 0 0 1-2-3.5V11a4 4 0 0 1 4-4h2Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+                    </div>
+                    <div>
+                        <h3>ShopNova Assistant</h3>
+                        <p>Shopping picks, order help, offers and product guidance.</p>
+                    </div>
+                </div>
+                <button id="chatbot-close" class="chatbot-close" type="button" aria-label="Close chatbot">x</button>
+            </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+            <div class="bot-msg">
+                <div class="msg-title">Customer AI Agent</div>
+                <div class="msg-text">Hello! Ask me for trending products, ratings, similar items, order tracking or shopping help.</div>
+            </div>
+        </div>
+
+        <div class="chat-suggestion-head">Popular questions</div>
+        <div class="chat-quick-actions"></div>
+
+        <form id="chat-form" class="chat-input-row">
+            <input id="chat-input" type="text" placeholder="Ask about products, orders, offers..." autocomplete="off" />
+            <button id="chat-send" type="submit">Send</button>
+        </form>
+    </div>
+
+    <button id="chatbot-toggle" class="chatbot-toggle" type="button" aria-label="Open chatbot">
+        <span class="chatbot-toggle-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 7h8a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H9l-5 3v-5a4 4 0 0 1-2-3.5V11a4 4 0 0 1 4-4h2Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+        </span>
+    </button>
+</div>
+
+<script src="/static/js/app.js?v=product-image-persistence"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const body = document.body;
+    const toggleBtn = document.getElementById('toggle-sidebar');
+    const sidebar = document.getElementById('admin-sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+
+    if (!toggleBtn || !sidebar) return;
+
+    function openSidebar() {
+        sidebar.style.transform = 'translateX(0)';
+        body.classList.remove('collapsed');
+        toggleBtn.textContent = 'x';
+        toggleBtn.title = 'Close Menu';
+        if (overlay) overlay.style.display = 'block';
+        localStorage.setItem('sidebarCollapsed', 'false');
+    }
+
+    function closeSidebar() {
+        sidebar.style.transform = 'translateX(-260px)';
+        body.classList.add('collapsed');
+        toggleBtn.textContent = 'menu';
+        toggleBtn.title = 'Open Menu';
+        if (overlay) overlay.style.display = 'none';
+        localStorage.setItem('sidebarCollapsed', 'true');
+    }
+
+    if (localStorage.getItem('sidebarCollapsed') === 'true') {
+        closeSidebar();
+    }
+
+    toggleBtn.addEventListener('click', function () {
+        if (body.classList.contains('collapsed')) {
+            openSidebar();
+        } else {
+            closeSidebar();
+        }
+    });
+
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !body.classList.contains('collapsed')) {
+            closeSidebar();
+        }
+    });
+
+    const currentPath = window.location.pathname;
+    sidebar.querySelectorAll('a').forEach(function (link) {
+        if (link.getAttribute('href') === currentPath) {
+            link.classList.add('active');
+        }
+    });
+});
+</script>
+</body>
+</html>

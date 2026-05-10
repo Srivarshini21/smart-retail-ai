@@ -1,0 +1,609 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section admin-products-page">
+    <div class="admin-module-head">
+        <div>
+            <span class="tag">Catalog studio</span>
+            <h1>Products Management</h1>
+            <p>Create, edit, price and merchandise products with dynamic uploaded imagery.</p>
+        </div>
+        <button onclick="openAddModal()" class="btn">Add New Product</button>
+    </div>
+
+    <div class="admin-product-kpis">
+        <div class="metric-card"><span>Total Products</span><strong>{{ total_products }}</strong><small>Live catalog records</small></div>
+        <div class="metric-card amber"><span>Low Stock</span><strong>{{ low_stock_count }}</strong><small>Need attention</small></div>
+        <div class="metric-card red"><span>Out of Stock</span><strong>{{ out_of_stock_count }}</strong><small>Unavailable products</small></div>
+    </div>
+
+    <div class="catalog-admin-toolbar">
+        <input type="text" id="searchInput" placeholder="Search by product name or SKU..." />
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+            <option value="{{ category }}">{{ category }}</option>
+            {% endfor %}
+        </select>
+        <select id="stockFilter">
+            <option value="">All Stock Status</option>
+            <option value="in">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+        </select>
+        <button onclick="applyFilters()" class="btn btn-outline">Filter</button>
+        <button onclick="resetFilters()" class="btn btn-outline">Reset</button>
+    </div>
+
+    <div class="admin-product-table-card">
+        <div class="admin-table-scroll">
+            <table class="admin-product-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                    {% for product in products %}
+                    <tr data-product-id="{{ product.id }}">
+                        <td>
+                            <img
+                                class="admin-product-thumb"
+                                src="{{ product.image_url or product.image }}"
+                                alt="{{ product.name }}"
+                                loading="lazy"
+                                data-smart-image
+                                data-product-id="{{ product.id }}"
+                                data-product-name="{{ product.name|e }}"
+                                data-product-category="{{ product.category|e }}"
+                                data-uploaded-image="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+                            />
+                        </td>
+                        <td>
+                            <strong>{{ product.name }}</strong>
+                            <span>{{ product.sizes }}</span>
+                        </td>
+                        <td><code>{{ product.sku }}</code></td>
+                        <td><span class="status-pill">{{ product.category }}</span></td>
+                        <td><strong>&#8377;{{ "%.2f"|format(product.price) }}</strong></td>
+                        <td>
+                            {% if product.stock == 0 %}
+                            <span class="status-pill danger">Out of Stock</span>
+                            {% elif product.stock < 10 %}
+                            <span class="status-pill warning">{{ product.stock }} left</span>
+                            {% else %}
+                            <span class="status-pill success">{{ product.stock }} in stock</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-action-row">
+                                <button onclick="editProduct({{ product.id }})" class="btn btn-small btn-outline">Edit</button>
+                                <button onclick="deleteProduct({{ product.id }})" class="btn btn-small danger-btn">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<div id="addModal" class="product-modal">
+    <div class="product-modal-dialog">
+        <div class="modal-title-row">
+            <div>
+                <span class="tag">New product</span>
+                <h2>Add Product</h2>
+            </div>
+            <button type="button" onclick="closeAddModal()" class="modal-close">x</button>
+        </div>
+        <form id="addProductForm" class="admin-product-form">
+            <div class="grid-two">
+                <label>SKU *<input type="text" name="sku" required /></label>
+                <label>Product Name *<input type="text" name="name" required /></label>
+            </div>
+            <label>Category *<input type="text" name="category" required placeholder="Fashion, Electronics, Skin Care..." /></label>
+            <label>Description<textarea name="description" rows="3"></textarea></label>
+            <div class="grid-two">
+                <label>Price (INR) *<input type="number" name="price" step="0.01" required /></label>
+                <label>Stock *<input type="number" name="stock" required /></label>
+            </div>
+            <label>Sizes / Options<input type="text" name="sizes" value="S,M,L,XL" /></label>
+            <div class="azure-image-uploader premium-uploader">
+                <label>Product Images</label>
+                <div class="azure-image-preview">
+                    <img id="addImagePreview" src="/static/images/default-product.jpg" alt="Product image preview">
+                    <span>Upload JPG, PNG, or WEBP. Multiple selections are previewed; the first image is saved as the primary storefront image.</span>
+                </div>
+                <div id="addImageGallery" class="upload-gallery"></div>
+                <input type="file" name="image_file" id="addImageFile" accept="image/jpeg,image/png,image/webp" multiple onchange="previewSelectedImage(this, 'addImagePreview', 'addUploadMessage', 'addImageGallery')">
+                <div class="upload-progress"><span id="addUploadProgress"></span></div>
+                <div id="addUploadMessage" class="upload-message"></div>
+            </div>
+            <div class="modal-action-row">
+                <button type="button" onclick="closeAddModal()" class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn">Add Product</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editModal" class="product-modal">
+    <div class="product-modal-dialog">
+        <div class="modal-title-row">
+            <div>
+                <span class="tag">Catalog edit</span>
+                <h2>Edit Product</h2>
+            </div>
+            <button type="button" onclick="closeEditModal()" class="modal-close">x</button>
+        </div>
+        <form id="editProductForm" class="admin-product-form">
+            <input type="hidden" name="product_id" id="editProductId">
+            <div class="grid-two">
+                <label>Product Name<input type="text" name="name" id="editName" /></label>
+                <label>Category<input type="text" name="category" id="editCategory" /></label>
+            </div>
+            <label>Description<textarea name="description" id="editDescription" rows="3"></textarea></label>
+            <div class="grid-two">
+                <label>Price (INR)<input type="number" name="price" id="editPrice" step="0.01" /></label>
+                <label>Stock<input type="number" name="stock" id="editStock" /></label>
+            </div>
+            <label>Sizes / Options<input type="text" name="sizes" id="editSizes" /></label>
+            <div class="azure-image-uploader premium-uploader">
+                <label>Product Images</label>
+                <div class="azure-image-preview">
+                    <img id="editImagePreview" src="/static/images/default-product.jpg" alt="Product image preview">
+                    <span id="editImageMeta">Replace or delete the current product image</span>
+                </div>
+                <div id="editImageGallery" class="upload-gallery"></div>
+                <div class="image-source-options">
+                    <label for="editImageFile">
+                        Upload Image
+                        <input type="file" name="image_file" id="editImageFile" accept="image/jpeg,image/png,image/webp" multiple onchange="previewSelectedImage(this, 'editImagePreview', 'editUploadMessage', 'editImageGallery')">
+                    </label>
+                    <label for="editImageUrl">
+                        Or Paste Image URL
+                        <input type="url" name="image_url" id="editImageUrl" placeholder="https://example.com/product-image.jpg" inputmode="url" autocomplete="off">
+                    </label>
+                </div>
+                <div class="image-action-row">
+                    <button type="button" class="btn btn-outline btn-small" onclick="deleteCurrentProductImage()">Delete Image</button>
+                </div>
+                <div class="upload-progress"><span id="editUploadProgress"></span></div>
+                <div id="editUploadMessage" class="upload-message"></div>
+            </div>
+            <div class="modal-action-row">
+                <button type="button" onclick="closeEditModal()" class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_PRODUCT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_PRODUCT_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+let currentEditProduct = null;
+
+function escapeHtml(text = '') {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function openAddModal() {
+    document.getElementById('addModal').classList.add('open');
+}
+
+function closeAddModal() {
+    document.getElementById('addModal').classList.remove('open');
+    document.getElementById('addProductForm').reset();
+    resetUploadUi('add');
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').classList.remove('open');
+    document.getElementById('editProductForm').reset();
+    resetUploadUi('edit');
+    currentEditProduct = null;
+}
+
+function resetUploadUi(prefix) {
+    const progress = document.getElementById(`${prefix}UploadProgress`);
+    const message = document.getElementById(`${prefix}UploadMessage`);
+    const gallery = document.getElementById(`${prefix}ImageGallery`);
+    const urlInput = document.getElementById(`${prefix}ImageUrl`);
+    if (progress) progress.style.width = '0%';
+    if (message) {
+        message.textContent = '';
+        message.className = 'upload-message';
+    }
+    if (gallery) gallery.innerHTML = '';
+    if (urlInput) {
+        urlInput.value = '';
+        urlInput.setCustomValidity('');
+    }
+    if (prefix === 'add') {
+        document.getElementById('addImagePreview').src = '/static/images/default-product.jpg';
+    }
+}
+
+function validateProductImageUrl(value) {
+    const imageUrl = String(value || '').trim();
+    if (!imageUrl) return { valid: true, url: '' };
+    if (/\s/.test(imageUrl)) {
+        return { valid: false, message: 'Image URL cannot contain spaces.' };
+    }
+
+    let parsedUrl;
+    try {
+        parsedUrl = new URL(imageUrl);
+    } catch (error) {
+        return { valid: false, message: 'Enter a valid HTTP or HTTPS image URL.' };
+    }
+
+    if (!['http:', 'https:'].includes(parsedUrl.protocol) || !parsedUrl.hostname) {
+        return { valid: false, message: 'Enter a valid HTTP or HTTPS image URL.' };
+    }
+
+    return { valid: true, url: imageUrl };
+}
+
+function restoreEditImagePreview(preview) {
+    if (!preview) return;
+    preview.onload = null;
+    preview.onerror = null;
+    preview.src = currentEditProduct?.image || '/static/images/default-product.jpg';
+}
+
+function previewImageUrl(input, previewId, messageId, galleryId, fileInputId) {
+    const validation = validateProductImageUrl(input.value);
+    const preview = document.getElementById(previewId);
+    const message = document.getElementById(messageId);
+    const gallery = document.getElementById(galleryId);
+    const fileInput = document.getElementById(fileInputId);
+
+    input.setCustomValidity(validation.valid ? '' : validation.message);
+    if (!validation.url) {
+        if (gallery) gallery.innerHTML = '';
+        restoreEditImagePreview(preview);
+        if (message) {
+            message.textContent = '';
+            message.className = 'upload-message';
+        }
+        return;
+    }
+
+    if (!validation.valid) {
+        if (gallery) gallery.innerHTML = '';
+        restoreEditImagePreview(preview);
+        if (message) {
+            message.textContent = validation.message;
+            message.className = 'upload-message error';
+        }
+        return;
+    }
+
+    if (fileInput) fileInput.value = '';
+    if (gallery) {
+        gallery.innerHTML = `
+            <button type="button" class="active">
+                <img src="${escapeHtml(validation.url)}" alt="Image URL preview">
+                <span>URL</span>
+            </button>
+        `;
+    }
+
+    preview.onload = () => {
+        if (message) {
+            message.textContent = 'Image URL ready. It will be downloaded and saved locally.';
+            message.className = 'upload-message success';
+        }
+    };
+    preview.onerror = () => {
+        if (message) {
+            message.textContent = 'The URL format is valid, but the preview could not load.';
+            message.className = 'upload-message error';
+        }
+    };
+    preview.src = validation.url;
+}
+
+function previewSelectedImage(input, previewId, messageId, galleryId) {
+    const files = Array.from(input.files || []);
+    const preview = document.getElementById(previewId);
+    const message = document.getElementById(messageId);
+    const gallery = document.getElementById(galleryId);
+    if (!files.length) return;
+
+    if (input.id === 'editImageFile') {
+        const urlInput = document.getElementById('editImageUrl');
+        if (urlInput) {
+            urlInput.value = '';
+            urlInput.setCustomValidity('');
+        }
+    }
+
+    const invalid = files.find(file => !ALLOWED_PRODUCT_IMAGE_TYPES.includes(file.type) || file.size > MAX_PRODUCT_IMAGE_BYTES);
+    if (invalid) {
+        input.value = '';
+        if (message) {
+            message.textContent = !ALLOWED_PRODUCT_IMAGE_TYPES.includes(invalid.type)
+                ? 'Only JPG, PNG, and WEBP images are supported.'
+                : 'Each image must be 5MB or smaller.';
+            message.className = 'upload-message error';
+        }
+        return;
+    }
+
+    const primary = files[0];
+    preview.onload = null;
+    preview.onerror = null;
+    preview.src = URL.createObjectURL(primary);
+    if (gallery) {
+        gallery.innerHTML = files.slice(0, 6).map((file, index) => `
+            <button type="button" class="${index === 0 ? 'active' : ''}" data-upload-thumb="${index}">
+                <img src="${URL.createObjectURL(file)}" alt="${escapeHtml(file.name)}">
+                <span>${index === 0 ? 'Primary' : 'Preview'}</span>
+            </button>
+        `).join('');
+        gallery.querySelectorAll('[data-upload-thumb]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const selected = files[Number(button.dataset.uploadThumb || 0)];
+                preview.src = URL.createObjectURL(selected);
+                gallery.querySelectorAll('button').forEach(item => item.classList.remove('active'));
+                button.classList.add('active');
+            });
+        });
+    }
+    if (message) {
+        message.textContent = files.length > 1
+            ? `${files.length} images previewed. ${primary.name} will upload as primary.`
+            : `${primary.name} ready to upload.`;
+        message.className = 'upload-message success';
+    }
+}
+
+function keepPrimaryImageOnly(form) {
+    const input = form.querySelector('input[type="file"][name="image_file"]');
+    if (!input || !input.files || input.files.length <= 1 || typeof DataTransfer === 'undefined') return;
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(input.files[0]);
+    input.files = dataTransfer.files;
+}
+
+function submitProductFormWithProgress(form, method, url, prefix) {
+    return new Promise((resolve, reject) => {
+        keepPrimaryImageOnly(form);
+        const fileInput = form.querySelector('input[type="file"][name="image_file"]');
+        const urlInput = form.querySelector('input[name="image_url"]');
+        const message = document.getElementById(`${prefix}UploadMessage`);
+        if (fileInput?.files?.length && urlInput) {
+            urlInput.value = '';
+            urlInput.setCustomValidity('');
+        } else if (urlInput?.value.trim()) {
+            const validation = validateProductImageUrl(urlInput.value);
+            urlInput.setCustomValidity(validation.valid ? '' : validation.message);
+            if (!validation.valid) {
+                if (message) {
+                    message.textContent = validation.message;
+                    message.className = 'upload-message error';
+                }
+                reject(new Error(validation.message));
+                return;
+            }
+            urlInput.value = validation.url;
+        }
+
+        const xhr = new XMLHttpRequest();
+        const progress = document.getElementById(`${prefix}UploadProgress`);
+
+        xhr.open(method, url);
+        xhr.upload.onprogress = (event) => {
+            if (!event.lengthComputable || !progress) return;
+            const percent = Math.round((event.loaded / event.total) * 100);
+            progress.style.width = `${percent}%`;
+            if (message) {
+                message.textContent = `Uploading ${percent}%`;
+                message.className = 'upload-message loading';
+            }
+        };
+        xhr.onload = () => {
+            const result = JSON.parse(xhr.responseText || '{}');
+            if (xhr.status >= 200 && xhr.status < 300) {
+                if (progress) progress.style.width = '100%';
+                resolve(result);
+            } else {
+                reject(new Error(result.detail || result.error || 'Request failed'));
+            }
+        };
+        xhr.onerror = () => reject(new Error('Network error while uploading product image'));
+        xhr.send(new FormData(form));
+    });
+}
+
+async function handleAddSubmit(e) {
+    e.preventDefault();
+    const submitButton = e.target.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Uploading...';
+    try {
+        await submitProductFormWithProgress(e.target, 'POST', '/api/admin/products', 'add');
+        location.reload();
+    } catch (error) {
+        alert('Error adding product: ' + error.message);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Add Product';
+    }
+}
+
+document.getElementById('addProductForm').addEventListener('submit', handleAddSubmit);
+
+async function editProduct(productId) {
+    try {
+        const response = await fetch(`/api/admin/products/${productId}`);
+        if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+        const product = await response.json();
+        if (!product || !product.id) throw new Error('Invalid product data');
+
+        currentEditProduct = product;
+        document.getElementById('editProductId').value = product.id;
+        document.getElementById('editName').value = product.name || '';
+        document.getElementById('editCategory').value = product.category || '';
+        document.getElementById('editDescription').value = product.description || '';
+        document.getElementById('editPrice').value = product.price || '';
+        document.getElementById('editStock').value = product.stock || '';
+        document.getElementById('editSizes').value = product.sizes || '';
+        document.getElementById('editImagePreview').src = product.image || '/static/images/default-product.jpg';
+        document.getElementById('editImageFile').value = '';
+        const existingEditableUrl = (
+            product.image_url &&
+            !product.image_blob_name &&
+            validateProductImageUrl(product.image_url).valid
+        ) ? product.image_url : '';
+        document.getElementById('editImageUrl').value = existingEditableUrl;
+        document.getElementById('editImageUrl').setCustomValidity('');
+        document.getElementById('editImageMeta').textContent = product.image_blob_name
+            ? `Stored image: ${product.image_blob_name}`
+            : product.image_url
+                ? 'External image URL saved for this product'
+                : 'Replace or delete the current product image';
+        document.getElementById('editUploadProgress').style.width = '0%';
+        document.getElementById('editUploadMessage').textContent = '';
+        document.getElementById('editImageGallery').innerHTML = '';
+        document.getElementById('editModal').classList.add('open');
+    } catch (error) {
+        alert('Failed to load product details. ' + error.message);
+    }
+}
+
+async function handleEditSubmit(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const productId = formData.get('product_id');
+    const submitButton = e.target.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Uploading...';
+    try {
+        await submitProductFormWithProgress(e.target, 'PUT', `/api/admin/products/${productId}`, 'edit');
+        location.reload();
+    } catch (error) {
+        alert('Error updating product: ' + error.message);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Save Changes';
+    }
+}
+
+document.getElementById('editProductForm').addEventListener('submit', handleEditSubmit);
+document.getElementById('editImageUrl').addEventListener('input', (event) => {
+    previewImageUrl(event.target, 'editImagePreview', 'editUploadMessage', 'editImageGallery', 'editImageFile');
+});
+
+async function deleteCurrentProductImage() {
+    if (!currentEditProduct) return;
+    if (!confirm('Delete this product image?')) return;
+
+    const imageId = currentEditProduct.image_blob_name || currentEditProduct.id;
+    const message = document.getElementById('editUploadMessage');
+    message.textContent = 'Deleting image...';
+    message.className = 'upload-message loading';
+
+    try {
+        const response = await fetch(`/api/v1/upload/product-image/${encodeURIComponent(imageId)}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to delete image');
+        currentEditProduct.image = '/static/images/default-product.jpg';
+        currentEditProduct.image_url = null;
+        currentEditProduct.image_blob_name = null;
+        document.getElementById('editImagePreview').src = '/static/images/default-product.jpg';
+        document.getElementById('editImageUrl').value = '';
+        document.getElementById('editImageUrl').setCustomValidity('');
+        document.getElementById('editImageFile').value = '';
+        document.getElementById('editImageGallery').innerHTML = '';
+        document.getElementById('editImageMeta').textContent = 'No custom product image';
+        message.textContent = 'Image deleted';
+        message.className = 'upload-message success';
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = 'upload-message error';
+    }
+}
+
+async function deleteProduct(productId) {
+    if (!confirm('Delete this product?')) return;
+    try {
+        const response = await fetch(`/api/admin/products/${productId}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert('Error: ' + (result.detail || result.error || 'Unable to delete product'));
+        }
+    } catch (error) {
+        alert('Error deleting product: ' + error.message);
+    }
+}
+
+function applyFilters() {
+    const params = new URLSearchParams();
+    const search = document.getElementById('searchInput').value;
+    const category = document.getElementById('categoryFilter').value;
+    const stock = document.getElementById('stockFilter').value;
+    if (search) params.append('search', search);
+    if (category) params.append('category', category);
+    if (stock) params.append('stock_status', stock);
+
+    fetch(`/api/admin/products?${params}`)
+        .then(response => response.json())
+        .then(products => updateProductsTable(products))
+        .catch(error => console.error('Error:', error));
+}
+
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('stockFilter').value = '';
+    location.reload();
+}
+
+function stockBadge(stock) {
+    if (stock === 0) return `<span class="status-pill danger">Out of Stock</span>`;
+    if (stock < 10) return `<span class="status-pill warning">${stock} left</span>`;
+    return `<span class="status-pill success">${stock} in stock</span>`;
+}
+
+function updateProductsTable(products) {
+    const tbody = document.getElementById('productsTableBody');
+    tbody.innerHTML = products.map(product => `
+        <tr data-product-id="${product.id}">
+            <td><img class="admin-product-thumb" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="lazy" data-smart-image data-product-id="${product.id}" data-product-name="${escapeHtml(product.name)}" data-product-category="${escapeHtml(product.category)}" data-uploaded-image="${product.image_url || product.image_blob_name ? '1' : '0'}"></td>
+            <td><strong>${escapeHtml(product.name)}</strong><span>${escapeHtml(product.sizes || '')}</span></td>
+            <td><code>${escapeHtml(product.sku)}</code></td>
+            <td><span class="status-pill">${escapeHtml(product.category)}</span></td>
+            <td><strong>&#8377;${Number(product.price || 0).toFixed(2)}</strong></td>
+            <td>${stockBadge(Number(product.stock || 0))}</td>
+            <td>
+                <div class="table-action-row">
+                    <button onclick="editProduct(${product.id})" class="btn btn-small btn-outline">Edit</button>
+                    <button onclick="deleteProduct(${product.id})" class="btn btn-small danger-btn">Delete</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+    window.applySmartProductImages?.(tbody);
+}
+</script>
+{% endblock %}

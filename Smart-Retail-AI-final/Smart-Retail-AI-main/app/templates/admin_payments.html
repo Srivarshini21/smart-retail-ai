@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section payments-page">
+    <style>
+        .payments-page {
+            max-width: 1500px;
+        }
+        .payments-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .payments-head h1 {
+            margin: 0;
+            color: #0f172a;
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.05;
+        }
+        .payments-head p {
+            max-width: 720px;
+            margin: 10px 0 0;
+            color: #64748b;
+            line-height: 1.65;
+        }
+        .payment-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .payment-stat,
+        .payment-table-card {
+            border: 1px solid rgba(148, 163, 184, .24);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .96);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
+        }
+        .payment-stat {
+            padding: 18px;
+            display: grid;
+            gap: 8px;
+        }
+        .payment-stat span {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+        .payment-stat strong {
+            color: #0f172a;
+            font-size: clamp(24px, 3vw, 34px);
+            line-height: 1;
+            overflow-wrap: anywhere;
+        }
+        .payment-stat small {
+            color: #64748b;
+            font-weight: 700;
+        }
+        .payment-stat.revenue strong {
+            color: #059669;
+        }
+        .payment-stat.pending strong {
+            color: #d97706;
+        }
+        .payment-stat.cod strong {
+            color: #2563eb;
+        }
+        .payment-stat.online strong {
+            color: #7c3aed;
+        }
+        .payment-table-card {
+            overflow: hidden;
+        }
+        .payment-table-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .payment-table-head h2 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 1.2rem;
+        }
+        .payment-table-head p {
+            margin: 4px 0 0;
+            color: #64748b;
+        }
+        .payment-table-wrap {
+            overflow-x: auto;
+        }
+        .payment-table td,
+        .payment-table th {
+            vertical-align: middle;
+        }
+        .payment-method-pill,
+        .payment-state-pill {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: .8rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .payment-method-pill {
+            background: #eef2ff;
+            color: #3730a3;
+        }
+        .payment-state-pill.paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .payment-state-pill.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .payment-state-pill.other {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        @media (max-width: 980px) {
+            .payment-stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 640px) {
+            .payments-head,
+            .payment-table-head {
+                display: grid;
+            }
+            .payment-stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <div class="payments-head">
+        <div>
+            <span class="tag">Store payments</span>
+            <h1>Payments</h1>
+            <p>Review revenue, pending collections, payment modes, and order-level transaction records in one cleaner workspace.</p>
+        </div>
+    </div>
+
+    <div class="payment-stat-grid">
+        <div class="payment-stat revenue">
+            <span>Total Revenue</span>
+            <strong>&#8377;{{ "%.2f"|format(total_revenue) }}</strong>
+            <small>Verified paid value</small>
+        </div>
+        <div class="payment-stat pending">
+            <span>Pending Amount</span>
+            <strong>&#8377;{{ "%.2f"|format(pending_amount) }}</strong>
+            <small>Awaiting verification</small>
+        </div>
+        <div class="payment-stat cod">
+            <span>COD Orders</span>
+            <strong>{{ cod_orders }}</strong>
+            <small>Cash on delivery</small>
+        </div>
+        <div class="payment-stat online">
+            <span>Online Payments</span>
+            <strong>{{ online_orders }}</strong>
+            <small>Prepaid or verified</small>
+        </div>
+    </div>
+
+    <div class="payment-table-card">
+        <div class="payment-table-head">
+            <div>
+                <h2>Payment Transactions</h2>
+                <p>Order payment information, references, status, and manual verification.</p>
+            </div>
+        </div>
+        <div class="payment-table-wrap">
+            <table class="payment-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th style="text-align:right;">Amount</th>
+                        <th style="text-align:center;">Method</th>
+                        <th style="text-align:center;">Status</th>
+                        <th style="text-align:center;">Reference</th>
+                        <th style="text-align:center;">Date</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr data-order-id="{{ order.id }}">
+                        <td><code>{{ order.order_number }}</code></td>
+                        <td>
+                            <strong>{{ order.customer_name }}</strong>
+                            <div class="muted">{{ order.phone }}</div>
+                        </td>
+                        <td style="text-align:right;font-weight:800;">&#8377;{{ "%.2f"|format(order.total_amount) }}</td>
+                        <td style="text-align:center;">
+                            <span class="payment-method-pill">{{ order.payment_method }}</span>
+                        </td>
+                        <td style="text-align:center;">
+                            {% if order.payment_status in ['Paid', 'Completed'] %}
+                            <span class="payment-state-pill paid">Paid</span>
+                            {% elif order.payment_status == 'Pending' %}
+                            <span class="payment-state-pill pending">Pending</span>
+                            {% else %}
+                            <span class="payment-state-pill other">{{ order.payment_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align:center;"><code>{{ order.payment_reference or '-' }}</code></td>
+                        <td style="text-align:center;" class="muted">
+                            {{ order.created_at.strftime('%d %b %Y') if order.created_at else 'N/A' }}
+                        </td>
+                        <td style="text-align:center;">
+                            {% if order.payment_status == 'Pending' %}
+                            <button onclick="verifyPayment({{ order.id }})" class="btn btn-small">Verify</button>
+                            {% else %}
+                            <span class="payment-state-pill paid">Verified</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script>
+function verifyPayment(orderId) {
+    const reference = prompt('Enter Payment Reference ID:');
+    if (!reference) return;
+
+    const formData = new FormData();
+    formData.append('payment_reference', reference);
+
+    fetch(`/api/admin/payments/${orderId}/verify`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert(result.message);
+            location.reload();
+        } else {
+            alert('Error: ' + result.message);
+        }
+    })
+    .catch(() => {
+        alert('Error verifying payment');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% macro product_card(product) -%}
+{% set discount = 10 + ((product.id or 1) % 18) %}
+{% set mrp = product.price * (100 / (100 - discount)) %}
+<article class="product-card store-product-card" data-product-card data-search-text="{{ product.name }} {{ product.category }} {{ product.description }}">
+    <div class="product-badge-row">
+        {% if product.rating >= 4.8 %}
+        <span class="product-badge best">Best seller</span>
+        {% elif product.fast_delivery %}
+        <span class="product-badge trend">Trending</span>
+        {% elif product.stock < 12 %}
+        <span class="product-badge sale">Limited stock</span>
+        {% else %}
+        <span class="product-badge new">New season</span>
+        {% endif %}
+        <span class="product-badge discount">{{ discount }}% off</span>
+    </div>
+    <a class="product-image-link" href="/product/{{ product.id }}">
+        <img
+            src="{{ product.image }}"
+            alt="{{ product.name }}"
+            loading="lazy"
+            data-smart-image
+            data-product-id="{{ product.id }}"
+            data-product-name="{{ product.name|e }}"
+            data-product-category="{{ product.category|e }}"
+            data-uploaded-image="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+        />
+    </a>
+    <form class="wishlist-corner" method="post" action="/wishlist/add/{{ product.id }}">
+        <button type="submit" title="Add to wishlist" aria-label="Add {{ product.name }} to wishlist">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.7C.9 7.5 3.2 4 6.8 4c2 0 3.5 1 4.4 2.4C12.1 5 13.6 4 15.6 4c3.6 0 5.9 3.5 4 7.3C19 15.6 12 20 12 20Z"/></svg>
+        </button>
+    </form>
+    <div class="product-info">
+        <div class="product-topline">
+            <span class="category">{{ product.category }}</span>
+            <span class="rating-pill">{{ product.rating }} / 5</span>
+        </div>
+        <h3><a href="/product/{{ product.id }}">{{ product.name }}</a></h3>
+        <p>{{ product.description }}</p>
+        <div class="price-stack">
+            <strong>&#8377;{{ '%.0f'|format(product.price) }}</strong>
+            <span class="mrp">MRP &#8377;{{ '%.0f'|format(mrp) }}</span>
+            <span class="deal-note">Inclusive of current store offer</span>
+        </div>
+        <div class="product-service-row">
+            <span>{{ product.delivery_info }}</span>
+            <span>{{ product.review_count }} reviews</span>
+        </div>
+        <div class="option-row">Options: {{ product.sizes }}</div>
+        <div class="product-buy-row">
+            <form method="post" action="/cart/add/{{ product.id }}">
+                <input type="hidden" name="quantity" value="1" />
+                <button class="btn btn-small" type="submit">Add to Cart</button>
+            </form>
+            <a class="btn btn-small btn-outline" href="/product/{{ product.id }}">Buy Now</a>
+        </div>
+    </div>
+</article>
+{%- endmacro %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container section wishlist-page">
+  <div class="section-head">
+    <div>
+      <span class="tag">Saved picks</span>
+      <h2>My Wishlist</h2>
+      <p>Products saved for later comparison and checkout.</p>
+    </div>
+    <a class="btn btn-outline" href="/products">Explore More</a>
+  </div>
+  <div class="product-grid mini-grid">
+    {% for wish, product in items %}
+    <article class="product-card wishlist-product-card">
+      <a class="product-image-link" href="/product/{{ product.id }}">
+        <img
+          src="{{ product.image_url or product.image }}"
+          alt="{{ product.name }}"
+          loading="lazy"
+          data-smart-image
+          data-product-id="{{ product.id }}"
+          data-product-name="{{ product.name|e }}"
+          data-product-category="{{ product.category|e }}"
+          data-uploaded-image="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+        />
+      </a>
+      <div class="product-info">
+        <span class="category">{{ product.category }}</span>
+        <h3><a href="/product/{{ product.id }}">{{ product.name }}</a></h3>
+        <div class="price-stack">
+          <strong>&#8377;{{ '%.0f'|format(product.price) }}</strong>
+          <span>{{ product.stock }} in stock</span>
+        </div>
+        <div class="product-buy-row">
+          <a class="btn btn-small" href="/product/{{ product.id }}">View Product</a>
+          <form method="post" action="/wishlist/remove/{{ product.id }}">
+            <button class="btn btn-outline btn-small" type="submit">Remove</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <div class="detail-card empty-state premium-empty">
+      <h2>Your wishlist is empty</h2>
+      <p>Save products from any product card to compare and buy later.</p>
+      <a class="btn" href="/products">Browse Products</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container section admin-overview">
+    <style>
+        .admin-overview {
+            max-width: 1580px;
+        }
+        .admin-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr);
+            gap: 22px;
+            align-items: stretch;
+            margin-bottom: 22px;
+        }
+        .admin-hero-main,
+        .admin-panel,
+        .admin-kpi,
+        .admin-action {
+            background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(248,250,252,.94));
+            border: 1px solid rgba(148,163,184,.22);
+            border-radius: 8px;
+            box-shadow: 0 18px 45px rgba(15,23,42,.08);
+        }
+        .admin-hero-main {
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+        .admin-hero-main:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(115deg, rgba(37,99,235,.12), transparent 38%),
+                radial-gradient(circle at 85% 15%, rgba(20,184,166,.16), transparent 28%);
+            pointer-events: none;
+        }
+        .admin-hero-main > * {
+            position: relative;
+            z-index: 1;
+        }
+        .admin-eyebrow {
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            margin: 0 0 10px;
+        }
+        .admin-hero h1 {
+            margin: 0;
+            color: #0f172a;
+            font-size: clamp(28px, 4vw, 44px);
+            line-height: 1.04;
+        }
+        .admin-hero p {
+            color: #475569;
+            max-width: 760px;
+            margin: 14px 0 0;
+            line-height: 1.65;
+        }
+        .admin-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .admin-action {
+            padding: 18px;
+            text-decoration: none;
+            color: #0f172a;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        .admin-action:hover {
+            transform: translateY(-3px);
+            border-color: rgba(37,99,235,.45);
+            box-shadow: 0 18px 34px rgba(15,23,42,.12);
+        }
+        .admin-action strong {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+        .admin-action span {
+            color: #64748b;
+            font-size: 12px;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .admin-kpi {
+            padding: 18px;
+            transition: transform .2s ease, box-shadow .2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .admin-kpi:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 35px rgba(15,23,42,.12);
+        }
+        .admin-kpi:after {
+            content: "";
+            position: absolute;
+            width: 84px;
+            height: 84px;
+            right: -38px;
+            top: -38px;
+            border-radius: 50%;
+            background: var(--kpi-color, #2563eb);
+            opacity: .12;
+        }
+        .admin-kpi label {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 8px;
+        }
+        .admin-kpi strong {
+            display: block;
+            color: #0f172a;
+            font-size: 24px;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+        .admin-kpi small {
+            display: block;
+            color: #64748b;
+            margin-top: 9px;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(320px, .55fr);
+            gap: 22px;
+            align-items: start;
+            margin-bottom: 22px;
+        }
+        .admin-panel {
+            padding: 22px;
+        }
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .panel-head h2,
+        .panel-head h3 {
+            margin: 0;
+            color: #0f172a;
+        }
+        .segmented {
+            display: inline-flex;
+            padding: 4px;
+            background: #eef2ff;
+            border-radius: 8px;
+            gap: 4px;
+        }
+        .segmented button {
+            border: 0;
+            background: transparent;
+            color: #475569;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+        .segmented button.active {
+            background: #fff;
+            color: #1d4ed8;
+            box-shadow: 0 6px 14px rgba(37,99,235,.14);
+        }
+        .chart-wrap {
+            position: relative;
+            min-height: 320px;
+        }
+        .small-chart-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+        .table-wrap table {
+            width: 100%;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .activity-list {
+            display: grid;
+            gap: 12px;
+        }
+        .activity-item {
+            border-left: 3px solid #2563eb;
+            padding: 10px 0 10px 12px;
+        }
+        .activity-item strong {
+            display: block;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+        .activity-item span {
+            color: #64748b;
+            font-size: 12px;
+        }
+        .operations-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 22px;
+        }
+        @media (max-width: 1200px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dashboard-grid,
+            .admin-hero,
+            .small-chart-grid,
+            .operations-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .admin-actions-grid,
+            .kpi-grid { grid-template-columns: 1fr; }
+            .admin-panel { padding: 16px; }
+        }
+    </style>
+
+    <div class="admin-hero">
+        <div class="admin-hero-main">
+            <p class="admin-eyebrow">Retail command overview</p>
+            <h1>Smart Retail AI Operations</h1>
+            <p>Live commercial pulse for orders, fulfilment, inventory risk, customer activity, and AI-led retail actions. The overview uses refreshed demo retail data and real database metrics where available.</p>
+        </div>
+        <div class="admin-actions-grid">
+            <a href="/admin/products" class="admin-action"><strong>Catalog Studio</strong><span>Add, price, and restock products</span></a>
+            <a href="/admin/orders" class="admin-action"><strong>Order Control</strong><span>Manage fulfilment and returns</span></a>
+            <a href="/admin/forecast" class="admin-action"><strong>Demand Lab</strong><span>Forecast from database orders</span></a>
+            <a href="/admin/ai-agent" class="admin-action"><strong>Admin AI Agent</strong><span>Ask store questions in chat</span></a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        {% set colors = ['#2563eb', '#16a34a', '#7c3aed', '#d97706', '#0891b2', '#e11d48', '#f97316', '#475569', '#059669', '#dc2626'] %}
+        {% for card in dashboard_cards %}
+        <div class="admin-kpi" style="--kpi-color: {{ colors[loop.index0 % colors|length] }};">
+            <label>{{ card.label }}</label>
+            <strong>{{ card.value }}</strong>
+            <small>{{ card.hint }}</small>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="small-chart-grid">
+        <div class="admin-panel">
+            <div class="panel-head"><h3>Category-wise Sales</h3></div>
+            <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+        </div>
+        <div class="admin-panel">
+            <div class="panel-head"><h3>Order Status Mix</h3></div>
+            <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+        </div>
+        <div class="admin-panel">
+            <div class="panel-head"><h3>Top Products</h3></div>
+            <div class="chart-wrap"><canvas id="topProductsChart"></canvas></div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const dashboardCharts = {{ dashboard_charts_json | safe }};
+
+const palette = {
+    blue: '#2563eb',
+    teal: '#14b8a6',
+    amber: '#f59e0b',
+    rose: '#e11d48',
+    violet: '#7c3aed',
+    slate: '#475569',
+    emerald: '#059669'
+};
+
+function renderOtherCharts() {
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: dashboardCharts.categorySales.labels,
+            datasets: [{ label: 'Units', data: dashboardCharts.categorySales.units, backgroundColor: [palette.blue, palette.teal, palette.amber, palette.rose, palette.violet, palette.slate], borderRadius: 7 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: dashboardCharts.orderStatus.labels,
+            datasets: [{ data: dashboardCharts.orderStatus.counts, backgroundColor: [palette.emerald, palette.blue, palette.amber, palette.violet, palette.rose, palette.slate], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('topProductsChart'), {
+        type: 'bar',
+        data: {
+            labels: dashboardCharts.topProducts.labels,
+            datasets: [{ label: 'Units Sold', data: dashboardCharts.topProducts.units, backgroundColor: palette.violet, borderRadius: 7 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+}
+
+renderOtherCharts();
+</script>
+{% endblock %}

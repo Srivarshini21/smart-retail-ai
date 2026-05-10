@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container section cart-page">
+  <div class="section-head">
+    <div>
+      <span class="tag">Shopping bag</span>
+      <h2>My Cart</h2>
+      <p>Review items added from product pages or the shopping assistant.</p>
+    </div>
+    <a class="btn btn-outline" href="/products">Continue Shopping</a>
+  </div>
+
+  {% if items %}
+  <div class="cart-layout">
+    <div class="cart-item-list">
+      {% for cart_item, product in items %}
+      <article class="cart-item-card">
+        <a class="cart-item-media" href="/product/{{ product.id }}">
+          <img
+            src="{{ product.image_url or product.image }}"
+            alt="{{ product.name }}"
+            loading="lazy"
+            data-smart-image
+            data-product-id="{{ product.id }}"
+            data-product-name="{{ product.name|e }}"
+            data-product-category="{{ product.category|e }}"
+            data-uploaded-image="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+          />
+        </a>
+        <div class="cart-item-copy">
+          <span class="category">{{ product.category }}</span>
+          <h3><a href="/product/{{ product.id }}">{{ product.name }}</a></h3>
+          <p>Qty: {{ cart_item.quantity }}</p>
+          <strong>&#8377;{{ '%.0f'|format(product.price) }}</strong>
+        </div>
+        <div class="cart-item-actions">
+          <p>Subtotal <strong>&#8377;{{ '%.0f'|format(product.price * cart_item.quantity) }}</strong></p>
+          <a class="btn btn-outline btn-small" href="/product/{{ product.id }}">View</a>
+          <form method="post" action="/cart/remove/{{ product.id }}">
+            <button class="btn danger-btn btn-small" type="submit">Remove</button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <aside class="cart-summary-card">
+      <span class="tag">Order summary</span>
+      <h3>Total</h3>
+      <p class="cart-total">&#8377;{{ '%.0f'|format(total) }}</p>
+      <div class="cart-summary-lines">
+        <span><b>Items</b><b>{{ items|length }}</b></span>
+        <span><b>Delivery</b><b>Calculated at dispatch</b></span>
+        <span><b>Payment</b><b>Online or COD</b></span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="detail-card premium-checkout-card">
+    <div class="section-head compact-head">
+      <div>
+        <span class="tag">Checkout</span>
+        <h3>Place order from cart</h3>
+      </div>
+    </div>
+    <form method="post" action="/cart/checkout" class="checkout-form">
+      <div class="grid-two">
+        <input type="text" name="customer_name" placeholder="Full Name" value="{{ user.name }}" required />
+        <input type="text" name="phone" placeholder="Phone Number" value="{{ user.phone or '' }}" required />
+      </div>
+      <textarea name="address" placeholder="Delivery Address" required></textarea>
+      <div class="grid-three">
+        <input type="text" name="city" placeholder="City" required />
+        <input type="text" name="state" placeholder="State" required />
+        <input type="text" name="pincode" placeholder="Pincode" required />
+      </div>
+      <div class="payment-box">
+        <label><input type="radio" name="payment_method" value="Online" checked /> Online Payment</label>
+        <label><input type="radio" name="payment_method" value="COD" /> Cash on Delivery</label>
+        <p class="muted">Demo payment gateway enabled. Online payment marks the combined cart order as paid instantly.</p>
+      </div>
+      <button class="btn" type="submit">Place Order</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="detail-card empty-state premium-empty">
+    <h2>Your cart is empty</h2>
+    <p>Build a cart from trending products, category aisles or recommendations.</p>
+    <a class="btn" href="/products">Start Shopping</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

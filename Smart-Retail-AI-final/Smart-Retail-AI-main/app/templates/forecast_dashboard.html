@@ -1,0 +1,663 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container demand-page">
+    <style>
+        .demand-page {
+            max-width: 1580px;
+            margin-top: 36px;
+            color: #0f172a;
+        }
+        .demand-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .demand-kicker {
+            margin: 0 0 8px;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .demand-header h1 {
+            margin: 0;
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.04;
+        }
+        .demand-subtitle {
+            margin: 10px 0 0;
+            color: #64748b;
+            line-height: 1.55;
+            max-width: 760px;
+        }
+        .demand-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .forecast-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: #ecfeff;
+            color: #0e7490;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #14b8a6;
+            box-shadow: 0 0 0 6px rgba(20,184,166,.12);
+        }
+        .forecast-alert {
+            display: none;
+            margin: 0 0 18px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+            font-weight: 700;
+        }
+        .forecast-loading {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding: 16px;
+            border: 1px solid rgba(148,163,184,.26);
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 14px 30px rgba(15,23,42,.06);
+            color: #475569;
+            font-weight: 800;
+        }
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid #dbeafe;
+            border-top-color: #2563eb;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .forecast-card-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .forecast-metric,
+        .forecast-panel {
+            background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,250,252,.95));
+            border: 1px solid rgba(148,163,184,.24);
+            border-radius: 8px;
+            box-shadow: 0 18px 42px rgba(15,23,42,.08);
+        }
+        .forecast-metric {
+            min-height: 128px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .forecast-metric:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px rgba(15,23,42,.12);
+        }
+        .forecast-metric::after {
+            content: "";
+            position: absolute;
+            right: -34px;
+            top: -34px;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: var(--tone, #2563eb);
+            opacity: .13;
+        }
+        .forecast-metric label {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+        .forecast-metric strong {
+            display: block;
+            margin-top: 10px;
+            color: #0f172a;
+            font-size: clamp(20px, 2.2vw, 28px);
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+        .forecast-metric span {
+            display: block;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .positive { color: #047857 !important; }
+        .negative { color: #be123c !important; }
+        .neutral { color: #475569 !important; }
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .forecast-panel {
+            padding: 20px;
+            min-width: 0;
+        }
+        .forecast-panel.wide {
+            grid-column: 1 / -1;
+        }
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .panel-head h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+        .panel-head p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+        .chart-box {
+            position: relative;
+            min-height: 330px;
+        }
+        .insight-list,
+        .product-trend-list {
+            display: grid;
+            gap: 10px;
+        }
+        .insight-item {
+            padding: 13px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid rgba(148,163,184,.22);
+            color: #334155;
+            line-height: 1.5;
+        }
+        .product-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 14px;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid rgba(148,163,184,.18);
+        }
+        .product-row:last-child {
+            border-bottom: 0;
+        }
+        .product-row strong {
+            display: block;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+        .product-row small {
+            color: #64748b;
+        }
+        .demand-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 86px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .forecast-table {
+            overflow-x: auto;
+        }
+        .forecast-table table {
+            width: 100%;
+            min-width: 640px;
+        }
+        .forecast-table th,
+        .forecast-table td {
+            white-space: nowrap;
+        }
+        .toast-stack {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            display: grid;
+            gap: 10px;
+            z-index: 1200;
+        }
+        .toast {
+            max-width: 360px;
+            padding: 13px 15px;
+            border-radius: 8px;
+            color: #fff;
+            box-shadow: 0 18px 34px rgba(15,23,42,.18);
+            animation: toastIn .2s ease-out;
+        }
+        .toast.success { background: #059669; }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #2563eb; }
+        @keyframes toastIn { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @media (max-width: 1280px) {
+            .forecast-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 1050px) {
+            .demand-header,
+            .forecast-grid { grid-template-columns: 1fr; display: grid; }
+            .demand-toolbar { justify-content: flex-start; }
+        }
+        @media (max-width: 720px) {
+            .forecast-card-grid { grid-template-columns: 1fr; }
+            .forecast-panel { padding: 16px; }
+            .chart-box { min-height: 280px; }
+            .demand-toolbar .btn { flex: 1; }
+        }
+    </style>
+
+    <div class="demand-header">
+        <div>
+            <p class="demand-kicker">Prophet Forecasting</p>
+            <h1>Demand Forecasting</h1>
+            <p class="demand-subtitle">Sales, revenue, and product demand projections trained from the SQLite commerce history.</p>
+            <div class="forecast-status"><span class="pulse-dot"></span><span id="modelStatus">Loading model status</span></div>
+        </div>
+        <div class="demand-toolbar">
+            <button class="btn" type="button" id="refreshForecastBtn">Refresh Forecast</button>
+            <button class="btn btn-outline" type="button" id="loadSummaryBtn">Analytics Summary</button>
+        </div>
+    </div>
+
+    <div id="forecastAlert" class="forecast-alert"></div>
+    <div id="loadingState" class="forecast-loading">
+        <div class="spinner"></div>
+        <span>Training Prophet models with current SQLite order data...</span>
+    </div>
+
+    <div id="metricGrid" class="forecast-card-grid"></div>
+
+    <div class="forecast-grid">
+        <div class="forecast-panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Sales Trend Line</h2>
+                    <p>Historical orders and units over the latest 60 days.</p>
+                </div>
+            </div>
+            <div class="chart-box"><canvas id="salesTrendChart"></canvas></div>
+        </div>
+
+        <div class="forecast-panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Forecast Prediction</h2>
+                    <p>Next 30 day order forecast with confidence band.</p>
+                </div>
+            </div>
+            <div class="chart-box"><canvas id="forecastChart"></canvas></div>
+        </div>
+
+        <div class="forecast-panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Revenue Analytics</h2>
+                    <p>Historical revenue and Prophet revenue outlook.</p>
+                </div>
+            </div>
+            <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+        </div>
+
+        <div class="forecast-panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Product Demand</h2>
+                    <p>Top forecasted product demand for the next 30 days.</p>
+                </div>
+            </div>
+            <div class="chart-box"><canvas id="productDemandChart"></canvas></div>
+        </div>
+
+        <div class="forecast-panel">
+            <div class="panel-head">
+                <div>
+                    <h2>AI Business Insights</h2>
+                    <p>Generated from forecast signals, product demand, and sales cadence.</p>
+                </div>
+            </div>
+            <div id="insightList" class="insight-list"></div>
+        </div>
+
+        <div class="forecast-panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Top Product Trends</h2>
+                    <p>Demand leaders and stock watch signals.</p>
+                </div>
+            </div>
+            <div id="productTrendList" class="product-trend-list"></div>
+        </div>
+
+        <div class="forecast-panel wide">
+            <div class="panel-head">
+                <div>
+                    <h2>Next 7 Days Forecast</h2>
+                    <p>Operational view for short-horizon planning.</p>
+                </div>
+            </div>
+            <div id="forecastTable" class="forecast-table"></div>
+        </div>
+    </div>
+</div>
+
+<div id="toastStack" class="toast-stack"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let forecastPayload = null;
+let charts = {};
+
+const moneyFormatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const numberFormatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const palette = {
+    blue: '#2563eb',
+    teal: '#14b8a6',
+    amber: '#f59e0b',
+    rose: '#e11d48',
+    violet: '#7c3aed',
+    slate: '#475569',
+    emerald: '#059669',
+    cyan: '#0891b2'
+};
+
+function showToast(message, type = 'info') {
+    const stack = document.getElementById('toastStack');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    stack.appendChild(toast);
+    setTimeout(() => toast.remove(), 3800);
+}
+
+function setLoading(isLoading) {
+    document.getElementById('loadingState').style.display = isLoading ? 'flex' : 'none';
+    document.getElementById('refreshForecastBtn').disabled = isLoading;
+    document.getElementById('loadSummaryBtn').disabled = isLoading;
+}
+
+function setAlert(message) {
+    const alert = document.getElementById('forecastAlert');
+    alert.textContent = message || '';
+    alert.style.display = message ? 'block' : 'none';
+}
+
+async function fetchJson(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.detail || data.error || 'Forecast request failed');
+    }
+    return data;
+}
+
+async function loadDashboard(retrain = false) {
+    setLoading(true);
+    setAlert('');
+    try {
+        const payload = retrain
+            ? await fetchJson('/api/admin/forecast/retrain', { method: 'POST' })
+            : await fetchJson('/api/admin/forecast/dashboard');
+        if (!payload.success) {
+            throw new Error(payload.error || (payload.warnings || ['Forecast is unavailable.'])[0]);
+        }
+        forecastPayload = payload;
+        renderDashboard(payload);
+        showToast(retrain ? 'Prophet forecast retrained.' : 'Forecast loaded.', 'success');
+    } catch (error) {
+        setAlert(error.message);
+        showToast(error.message, 'error');
+    } finally {
+        setLoading(false);
+    }
+}
+
+function renderDashboard(payload) {
+    const model = payload.model || {};
+    const metrics = model.metrics || {};
+    const confidence = metrics.revenue?.confidence || metrics.orders?.confidence || 'ready';
+    document.getElementById('modelStatus').textContent = `${model.name || 'Prophet'} ready | ${model.history_days || 0} days | ${confidence} confidence`;
+    renderMetricCards(payload.summary || {}, confidence);
+    renderCharts(payload);
+    renderInsights(payload.insights || []);
+    renderProductTrends(payload.product_demand || []);
+    renderForecastTable(payload.sales_forecast_7 || [], payload.revenue_forecast || []);
+}
+
+function renderMetricCards(summary, confidence) {
+    const growth = Number(summary.growth_percent || 0);
+    const growthClass = growth > 2 ? 'positive' : growth < -2 ? 'negative' : 'neutral';
+    const cards = [
+        ['Next 7 Days Sales', numberFormatter.format(summary.next_7_orders || 0), `${formatMoney(summary.next_7_revenue)} projected revenue`, palette.blue],
+        ['Next 30 Days Sales', numberFormatter.format(summary.next_30_orders || 0), `${numberFormatter.format(summary.next_30_units || 0)} forecast units`, palette.teal],
+        ['Revenue Prediction', formatMoney(summary.next_30_revenue || 0), 'Prophet 30 day revenue outlook', palette.emerald],
+        ['Growth Indicator', `${growth.toFixed(1)}%`, 'Next week vs recent baseline', growth >= 0 ? palette.emerald : palette.rose, growthClass],
+        ['Top Demand Product', summary.top_product || 'No signal', 'Highest 30 day product forecast', palette.violet],
+        ['Model Confidence', confidence, `${summary.stock_watch_count || 0} stock watch items`, palette.amber],
+    ];
+
+    document.getElementById('metricGrid').innerHTML = cards.map(card => `
+        <div class="forecast-metric" style="--tone:${card[3]};">
+            <label>${card[0]}</label>
+            <strong class="${card[4] || ''}">${card[1]}</strong>
+            <span>${card[2]}</span>
+        </div>
+    `).join('');
+}
+
+function renderCharts(payload) {
+    destroyCharts();
+    const history = payload.history || [];
+    const recentHistory = history.slice(-60);
+    const sales7 = payload.sales_forecast_7 || [];
+    const sales30 = payload.sales_forecast_30 || [];
+    const revenue = payload.revenue_forecast || [];
+    const products = payload.product_demand || [];
+
+    const salesCtx = document.getElementById('salesTrendChart').getContext('2d');
+    charts.salesTrend = new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: recentHistory.map(item => shortDate(item.date)),
+            datasets: [
+                { label: 'Orders', data: recentHistory.map(item => item.orders), borderColor: palette.blue, backgroundColor: gradient(salesCtx, palette.blue), fill: true, tension: .36 },
+                { label: 'Units', data: recentHistory.map(item => item.units), borderColor: palette.teal, backgroundColor: 'rgba(20,184,166,.12)', tension: .36 }
+            ]
+        },
+        options: lineOptions()
+    });
+
+    const forecastCtx = document.getElementById('forecastChart').getContext('2d');
+    charts.forecast = new Chart(forecastCtx, {
+        type: 'line',
+        data: {
+            labels: sales30.map(item => shortDate(item.date)),
+            datasets: [
+                { label: 'Upper', data: sales30.map(item => item.upper), borderColor: 'rgba(148,163,184,.35)', pointRadius: 0, borderDash: [5, 4], tension: .3 },
+                { label: 'Forecast Orders', data: sales30.map(item => item.forecast_orders), borderColor: palette.violet, backgroundColor: gradient(forecastCtx, palette.violet), fill: true, tension: .36 },
+                { label: 'Lower', data: sales30.map(item => item.lower), borderColor: 'rgba(148,163,184,.35)', pointRadius: 0, borderDash: [5, 4], tension: .3 }
+            ]
+        },
+        options: lineOptions()
+    });
+
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const historicalRevenue = recentHistory.slice(-30);
+    charts.revenue = new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: [...historicalRevenue.map(item => shortDate(item.date)), ...revenue.map(item => shortDate(item.date))],
+            datasets: [
+                { label: 'Historical Revenue', data: [...historicalRevenue.map(item => item.revenue), ...Array(revenue.length).fill(null)], borderColor: palette.slate, backgroundColor: 'rgba(71,85,105,.10)', tension: .36 },
+                { label: 'Forecast Revenue', data: [...Array(historicalRevenue.length).fill(null), ...revenue.map(item => item.forecast_revenue)], borderColor: palette.emerald, backgroundColor: gradient(revenueCtx, palette.emerald), fill: true, tension: .36 }
+            ]
+        },
+        options: moneyLineOptions()
+    });
+
+    charts.productDemand = new Chart(document.getElementById('productDemandChart'), {
+        type: 'bar',
+        data: {
+            labels: products.map(item => compactName(item.name)),
+            datasets: [{
+                label: 'Forecast Units',
+                data: products.map(item => item.forecast_units_30),
+                backgroundColor: [palette.blue, palette.teal, palette.amber, palette.rose, palette.violet, palette.cyan, palette.emerald, palette.slate],
+                borderRadius: 7
+            }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } }, animation: { duration: 850 } }
+    });
+}
+
+function renderInsights(insights) {
+    const list = document.getElementById('insightList');
+    list.innerHTML = insights.length
+        ? insights.map(item => `<div class="insight-item">${item}</div>`).join('')
+        : '<div class="insight-item">No forecast insights available yet.</div>';
+}
+
+function renderProductTrends(products) {
+    const list = document.getElementById('productTrendList');
+    list.innerHTML = products.length
+        ? products.slice(0, 8).map(item => {
+            const growth = Number(item.growth_percent || 0);
+            const tone = growth > 3 ? 'positive' : growth < -3 ? 'negative' : 'neutral';
+            return `
+                <div class="product-row">
+                    <div>
+                        <strong>${item.name}</strong>
+                        <small>${item.category} | Stock ${numberFormatter.format(item.stock)} | Growth <span class="${tone}">${growth.toFixed(1)}%</span></small>
+                    </div>
+                    <span class="demand-pill">${numberFormatter.format(item.forecast_units_30)} units</span>
+                </div>
+            `;
+        }).join('')
+        : '<div class="insight-item">No product demand signal available.</div>';
+}
+
+function renderForecastTable(sales7, revenueForecast) {
+    const revenueByDate = new Map((revenueForecast || []).map(item => [item.date, item]));
+    const table = document.getElementById('forecastTable');
+    if (!sales7.length) {
+        table.innerHTML = '<p style="color:#64748b;">No short-horizon forecast available.</p>';
+        return;
+    }
+    table.innerHTML = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th style="text-align:right;">Forecast Orders</th>
+                    <th style="text-align:right;">Order Range</th>
+                    <th style="text-align:right;">Forecast Revenue</th>
+                    <th style="text-align:right;">Revenue Range</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${sales7.map(item => {
+                    const revenue = revenueByDate.get(item.date) || {};
+                    return `
+                        <tr>
+                            <td>${item.date}</td>
+                            <td style="text-align:right;">${numberFormatter.format(item.forecast_orders)}</td>
+                            <td style="text-align:right;">${numberFormatter.format(item.lower)} - ${numberFormatter.format(item.upper)}</td>
+                            <td style="text-align:right;">${formatMoney(revenue.forecast_revenue || 0)}</td>
+                            <td style="text-align:right;">${formatMoney(revenue.lower || 0)} - ${formatMoney(revenue.upper || 0)}</td>
+                        </tr>
+                    `;
+                }).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+function destroyCharts() {
+    Object.values(charts).forEach(chart => chart && chart.destroy());
+    charts = {};
+}
+
+function lineOptions() {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { usePointStyle: true } } },
+        scales: { y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,.18)' } } },
+        animation: { duration: 850, easing: 'easeOutQuart' }
+    };
+}
+
+function moneyLineOptions() {
+    const options = lineOptions();
+    options.scales.y.ticks = { callback: value => `Rs ${moneyFormatter.format(value)}` };
+    return options;
+}
+
+function gradient(ctx, color) {
+    const fill = ctx.createLinearGradient(0, 0, 0, 320);
+    fill.addColorStop(0, color + '55');
+    fill.addColorStop(1, color + '04');
+    return fill;
+}
+
+function shortDate(date) {
+    return new Date(date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+}
+
+function formatMoney(value) {
+    return `Rs ${moneyFormatter.format(Number(value || 0))}`;
+}
+
+function compactName(name) {
+    if (!name) return 'Product';
+    return name.length > 22 ? `${name.slice(0, 21)}...` : name;
+}
+
+document.getElementById('refreshForecastBtn').addEventListener('click', () => loadDashboard(true));
+document.getElementById('loadSummaryBtn').addEventListener('click', async () => {
+    setLoading(true);
+    try {
+        const payload = await fetchJson('/api/admin/forecast/summary');
+        if (!payload.success) throw new Error((payload.warnings || ['Summary unavailable.'])[0]);
+        showToast(`Next 30 day revenue: ${formatMoney(payload.summary.next_30_revenue)}`, 'info');
+    } catch (error) {
+        showToast(error.message, 'error');
+    } finally {
+        setLoading(false);
+    }
+});
+
+loadDashboard(false);
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+id,sku,name,category,product_type,image_path
+610,SR-FAS-055,Studio Soft Knit Cardigan,Fashion,Soft Knit Cardigan,/static/images/fashion/610-studio-soft-knit-cardigan.jpg
+609,SR-FAS-019,Metro High Rise Jeans,Fashion,High Rise Jeans,/static/images/fashion/609-metro-high-rise-jeans.jpg
+45,SR-FAS-037,Coastal Linen Co-ord Set,Fashion,Linen Co-ord Set,/static/images/fashion/45-coastal-linen-co-ord-set.jpg
+9,SR-FAS-001,Astra Cotton Short Top,Fashion,Cotton Short Top,/static/images/fashion/9-astra-cotton-short-top.jpg
+46,SR-FAS-038,Aura Linen Co-ord Set,Fashion,Linen Co-ord Set,/static/images/fashion/46-aura-linen-co-ord-set.jpg
+28,SR-FAS-020,Mira High Rise Jeans,Fashion,High Rise Jeans,/static/images/fashion/28-mira-high-rise-jeans.jpg
+10,SR-FAS-002,Luxe Cotton Short Top,Fashion,Cotton Short Top,/static/images/fashion/10-luxe-cotton-short-top.jpg
+64,SR-FAS-056,Nova Soft Knit Cardigan,Fashion,Soft Knit Cardigan,/static/images/fashion/64-nova-soft-knit-cardigan.jpg
+47,SR-FAS-039,Metro Linen Co-ord Set,Fashion,Linen Co-ord Set,/static/images/fashion/47-metro-linen-co-ord-set.jpg
+29,SR-FAS-021,Astra Satin Midi Dress,Fashion,Satin Midi Dress,/static/images/fashion/29-astra-satin-midi-dress.jpg
+11,SR-FAS-003,Everyday Cotton Short Top,Fashion,Cotton Short Top,/static/images/fashion/11-everyday-cotton-short-top.jpg
+65,SR-FAS-057,Coastal Soft Knit Cardigan,Fashion,Soft Knit Cardigan,/static/images/fashion/65-coastal-soft-knit-cardigan.jpg
+87,SR-ELC-019,Sonic Bluetooth Earbuds,Electronics,Bluetooth Earbuds,/static/images/electronics/87-sonic-bluetooth-earbuds.jpg
+69,SR-ELC-001,Volt Wireless Mouse,Electronics,Wireless Mouse,/static/images/electronics/69-volt-wireless-mouse.jpg
+123,SR-ELC-055,Byte Portable Power Bank,Electronics,Portable Power Bank,/static/images/electronics/123-byte-portable-power-bank.jpg
+105,SR-ELC-037,Core Smart LED Lamp,Electronics,Smart LED Lamp,/static/images/electronics/105-core-smart-led-lamp.jpg
+124,SR-ELC-056,Aero Portable Power Bank,Electronics,Portable Power Bank,/static/images/electronics/124-aero-portable-power-bank.jpg
+106,SR-ELC-038,Flux Smart LED Lamp,Electronics,Smart LED Lamp,/static/images/electronics/106-flux-smart-led-lamp.jpg
+88,SR-ELC-020,Prime Bluetooth Earbuds,Electronics,Bluetooth Earbuds,/static/images/electronics/88-prime-bluetooth-earbuds.jpg
+71,SR-ELC-003,Pulse Wireless Mouse,Electronics,Wireless Mouse,/static/images/electronics/71-pulse-wireless-mouse.jpg
+125,SR-ELC-057,Core Portable Power Bank,Electronics,Portable Power Bank,/static/images/electronics/125-core-portable-power-bank.jpg
+107,SR-ELC-039,Sonic Smart LED Lamp,Electronics,Smart LED Lamp,/static/images/electronics/107-sonic-smart-led-lamp.jpg
+89,SR-ELC-021,Volt Compact Keyboard,Electronics,Compact Keyboard,/static/images/electronics/89-volt-compact-keyboard.jpg
+126,SR-ELC-058,Flux Portable Power Bank,Electronics,Portable Power Bank,/static/images/electronics/126-flux-portable-power-bank.jpg
+183,SR-HOM-055,Dwell Wall Shelf Unit,Home & Living,Wall Shelf Unit,/static/images/home-and-living/183-dwell-wall-shelf-unit.jpg
+165,SR-HOM-037,Olive Scented Candle Trio,Home & Living,Scented Candle Trio,/static/images/home-and-living/165-olive-scented-candle-trio.jpg
+147,SR-HOM-019,Terra Ceramic Dinner Set,Home & Living,Ceramic Dinner Set,/static/images/home-and-living/147-terra-ceramic-dinner-set.jpg
+129,SR-HOM-001,Haven Cotton Bedsheet Set,Home & Living,Cotton Bedsheet Set,/static/images/home-and-living/129-haven-cotton-bedsheet-set.jpg
+166,SR-HOM-038,Harbor Scented Candle Trio,Home & Living,Scented Candle Trio,/static/images/home-and-living/166-harbor-scented-candle-trio.jpg
+148,SR-HOM-020,Cove Ceramic Dinner Set,Home & Living,Ceramic Dinner Set,/static/images/home-and-living/148-cove-ceramic-dinner-set.jpg
+184,SR-HOM-056,Luma Wall Shelf Unit,Home & Living,Wall Shelf Unit,/static/images/home-and-living/184-luma-wall-shelf-unit.jpg
+130,SR-HOM-002,Nest Cotton Bedsheet Set,Home & Living,Cotton Bedsheet Set,/static/images/home-and-living/130-nest-cotton-bedsheet-set.jpg
+167,SR-HOM-039,Terra Scented Candle Trio,Home & Living,Scented Candle Trio,/static/images/home-and-living/167-terra-scented-candle-trio.jpg
+149,SR-HOM-021,Haven Bamboo Storage Basket,Home & Living,Bamboo Storage Basket,/static/images/home-and-living/149-haven-bamboo-storage-basket.jpg
+185,SR-HOM-057,Olive Wall Shelf Unit,Home & Living,Wall Shelf Unit,/static/images/home-and-living/185-olive-wall-shelf-unit.jpg
+131,SR-HOM-003,Casa Cotton Bedsheet Set,Home & Living,Cotton Bedsheet Set,/static/images/home-and-living/131-casa-cotton-bedsheet-set.jpg
+207,SR-SKN-019,Silk Hydrating Face Wash,Skin Care,Hydrating Face Wash,/static/images/skin-care/207-silk-hydrating-face-wash.jpg
+189,SR-SKN-001,Glow Vitamin C Serum,Skin Care,Vitamin C Serum,/static/images/skin-care/189-glow-vitamin-c-serum.jpg
+243,SR-SKN-055,Aqua Rosewater Toner,Skin Care,Rosewater Toner,/static/images/skin-care/243-aqua-rosewater-toner.jpg
+225,SR-SKN-037,Derma Niacinamide Moisturizer,Skin Care,Niacinamide Moisturizer,/static/images/skin-care/225-derma-niacinamide-moisturizer.jpg
+190,SR-SKN-002,Pure Vitamin C Serum,Skin Care,Vitamin C Serum,/static/images/skin-care/190-pure-vitamin-c-serum.jpg
+244,SR-SKN-056,Bloom Rosewater Toner,Skin Care,Rosewater Toner,/static/images/skin-care/244-bloom-rosewater-toner.jpg
+226,SR-SKN-038,Fresh Niacinamide Moisturizer,Skin Care,Niacinamide Moisturizer,/static/images/skin-care/226-fresh-niacinamide-moisturizer.jpg
+208,SR-SKN-020,Radiant Hydrating Face Wash,Skin Care,Hydrating Face Wash,/static/images/skin-care/208-radiant-hydrating-face-wash.jpg
+191,SR-SKN-003,Dew Vitamin C Serum,Skin Care,Vitamin C Serum,/static/images/skin-care/191-dew-vitamin-c-serum.jpg
+245,SR-SKN-057,Derma Rosewater Toner,Skin Care,Rosewater Toner,/static/images/skin-care/245-derma-rosewater-toner.jpg
+227,SR-SKN-039,Silk Niacinamide Moisturizer,Skin Care,Niacinamide Moisturizer,/static/images/skin-care/227-silk-niacinamide-moisturizer.jpg
+209,SR-SKN-021,Glow SPF 50 Sunscreen,Skin Care,SPF 50 Sunscreen,/static/images/skin-care/209-glow-spf-50-sunscreen.jpg
+303,SR-FTW-055,Metro Trekking Shoes,Footwear,Trekking Shoes,/static/images/footwear/303-metro-trekking-shoes.jpg
+285,SR-FTW-037,Trail Leather Sandals,Footwear,Leather Sandals,/static/images/footwear/285-trail-leather-sandals.jpg
+267,SR-FTW-019,Swift Running Trainers,Footwear,Running Trainers,/static/images/footwear/267-swift-running-trainers.jpg
+249,SR-FTW-001,Stride White Court Sneakers,Footwear,White Court Sneakers,/static/images/footwear/249-stride-white-court-sneakers.jpg
+6,SH-SH-006,White Sneakers,Footwear,White Sneakers,/static/images/footwear/6-white-sneakers.jpg
+286,SR-FTW-038,Nova Leather Sandals,Footwear,Leather Sandals,/static/images/footwear/286-nova-leather-sandals.jpg
+304,SR-FTW-056,Flex Trekking Shoes,Footwear,Trekking Shoes,/static/images/footwear/304-flex-trekking-shoes.jpg
+268,SR-FTW-020,Cushion Running Trainers,Footwear,Running Trainers,/static/images/footwear/268-cushion-running-trainers.jpg
+250,SR-FTW-002,Cloud White Court Sneakers,Footwear,White Court Sneakers,/static/images/footwear/250-cloud-white-court-sneakers.jpg
+287,SR-FTW-039,Swift Leather Sandals,Footwear,Leather Sandals,/static/images/footwear/287-swift-leather-sandals.jpg
+305,SR-FTW-057,Trail Trekking Shoes,Footwear,Trekking Shoes,/static/images/footwear/305-trail-trekking-shoes.jpg
+269,SR-FTW-021,Stride Comfort Slip Ons,Footwear,Comfort Slip Ons,/static/images/footwear/269-stride-comfort-slip-ons.jpg
+327,SR-WAT-019,Nova Fitness Smartwatch,Watches,Fitness Smartwatch,/static/images/watches/327-nova-fitness-smartwatch.jpg
+309,SR-WAT-001,Chrono Minimal Analog Watch,Watches,Minimal Analog Watch,/static/images/watches/309-chrono-minimal-analog-watch.jpg
+363,SR-WAT-055,Civic Kids Digital Watch,Watches,Kids Digital Watch,/static/images/watches/363-civic-kids-digital-watch.jpg
+345,SR-WAT-037,Regal Leather Strap Watch,Watches,Leather Strap Watch,/static/images/watches/345-regal-leather-strap-watch.jpg
+310,SR-WAT-002,Vanta Minimal Analog Watch,Watches,Minimal Analog Watch,/static/images/watches/310-vanta-minimal-analog-watch.jpg
+364,SR-WAT-056,Aero Kids Digital Watch,Watches,Kids Digital Watch,/static/images/watches/364-aero-kids-digital-watch.jpg
+346,SR-WAT-038,Terra Leather Strap Watch,Watches,Leather Strap Watch,/static/images/watches/346-terra-leather-strap-watch.jpg
+328,SR-WAT-020,Slate Fitness Smartwatch,Watches,Fitness Smartwatch,/static/images/watches/328-slate-fitness-smartwatch.jpg
+311,SR-WAT-003,Classic Minimal Analog Watch,Watches,Minimal Analog Watch,/static/images/watches/311-classic-minimal-analog-watch.jpg
+365,SR-WAT-057,Regal Kids Digital Watch,Watches,Kids Digital Watch,/static/images/watches/365-regal-kids-digital-watch.jpg
+347,SR-WAT-039,Nova Leather Strap Watch,Watches,Leather Strap Watch,/static/images/watches/347-nova-leather-strap-watch.jpg
+329,SR-WAT-021,Chrono Chronograph Watch,Watches,Chronograph Watch,/static/images/watches/329-chrono-chronograph-watch.jpg
+423,SR-ACC-055,Craft Travel Backpack,Accessories,Travel Backpack,/static/images/accessories/423-craft-travel-backpack.jpg
+405,SR-ACC-037,Cedar Braided Belt,Accessories,Braided Belt,/static/images/accessories/405-cedar-braided-belt.jpg
+387,SR-ACC-019,Olive Slim Wallet,Accessories,Slim Wallet,/static/images/accessories/387-olive-slim-wallet.jpg
+369,SR-ACC-001,Vera Vegan Leather Tote,Accessories,Vegan Leather Tote,/static/images/accessories/369-vera-vegan-leather-tote.jpg
+406,SR-ACC-038,Halo Braided Belt,Accessories,Braided Belt,/static/images/accessories/406-halo-braided-belt.jpg
+424,SR-ACC-056,Moda Travel Backpack,Accessories,Travel Backpack,/static/images/accessories/424-moda-travel-backpack.jpg
+388,SR-ACC-020,Rove Slim Wallet,Accessories,Slim Wallet,/static/images/accessories/388-rove-slim-wallet.jpg
+370,SR-ACC-002,Loop Vegan Leather Tote,Accessories,Vegan Leather Tote,/static/images/accessories/370-loop-vegan-leather-tote.jpg
+407,SR-ACC-039,Olive Braided Belt,Accessories,Braided Belt,/static/images/accessories/407-olive-braided-belt.jpg
+425,SR-ACC-057,Cedar Travel Backpack,Accessories,Travel Backpack,/static/images/accessories/425-cedar-travel-backpack.jpg
+389,SR-ACC-021,Vera Statement Earrings,Accessories,Statement Earrings,/static/images/accessories/389-vera-statement-earrings.jpg
+371,SR-ACC-003,Mosaic Vegan Leather Tote,Accessories,Vegan Leather Tote,/static/images/accessories/371-mosaic-vegan-leather-tote.jpg
+447,SR-GRC-019,Urban Cold Pressed Oil,Grocery,Cold Pressed Oil,/static/images/grocery/447-urban-cold-pressed-oil.jpg
+429,SR-GRC-001,Harvest Organic Basmati Rice,Grocery,Organic Basmati Rice,/static/images/grocery/429-harvest-organic-basmati-rice.jpg
+483,SR-GRC-055,Pantry Whole Wheat Pasta,Grocery,Whole Wheat Pasta,/static/images/grocery/483-pantry-whole-wheat-pasta.jpg
+465,SR-GRC-037,Golden Roasted Nut Mix,Grocery,Roasted Nut Mix,/static/images/grocery/465-golden-roasted-nut-mix.jpg
+430,SR-GRC-002,Daily Organic Basmati Rice,Grocery,Organic Basmati Rice,/static/images/grocery/430-daily-organic-basmati-rice.jpg
+484,SR-GRC-056,Fresh Whole Wheat Pasta,Grocery,Whole Wheat Pasta,/static/images/grocery/484-fresh-whole-wheat-pasta.jpg
+466,SR-GRC-038,Pure Roasted Nut Mix,Grocery,Roasted Nut Mix,/static/images/grocery/466-pure-roasted-nut-mix.jpg
+448,SR-GRC-020,Nutri Cold Pressed Oil,Grocery,Cold Pressed Oil,/static/images/grocery/448-nutri-cold-pressed-oil.jpg
+431,SR-GRC-003,Farm Organic Basmati Rice,Grocery,Organic Basmati Rice,/static/images/grocery/431-farm-organic-basmati-rice.jpg
+485,SR-GRC-057,Golden Whole Wheat Pasta,Grocery,Whole Wheat Pasta,/static/images/grocery/485-golden-whole-wheat-pasta.jpg
+467,SR-GRC-039,Urban Roasted Nut Mix,Grocery,Roasted Nut Mix,/static/images/grocery/467-urban-roasted-nut-mix.jpg
+449,SR-GRC-021,Harvest Breakfast Oats,Grocery,Breakfast Oats,/static/images/grocery/449-harvest-breakfast-oats.jpg
+543,SR-SPT-055,Core Gym Duffel Bag,Sports,Gym Duffel Bag,/static/images/sports/543-core-gym-duffel-bag.jpg
+525,SR-SPT-037,Arena Running Shorts,Sports,Running Shorts,/static/images/sports/525-arena-running-shorts.jpg
+507,SR-SPT-019,Motion Yoga Mat,Sports,Yoga Mat,/static/images/sports/507-motion-yoga-mat.jpg
+489,SR-SPT-001,Enduro Training T-Shirt,Sports,Training T-Shirt,/static/images/sports/489-enduro-training-t-shirt.jpg
+526,SR-SPT-038,Pulse Running Shorts,Sports,Running Shorts,/static/images/sports/526-pulse-running-shorts.jpg
+508,SR-SPT-020,Trail Yoga Mat,Sports,Yoga Mat,/static/images/sports/508-trail-yoga-mat.jpg
+544,SR-SPT-056,Flex Gym Duffel Bag,Sports,Gym Duffel Bag,/static/images/sports/544-flex-gym-duffel-bag.jpg
+490,SR-SPT-002,Active Training T-Shirt,Sports,Training T-Shirt,/static/images/sports/490-active-training-t-shirt.jpg
+527,SR-SPT-039,Motion Running Shorts,Sports,Running Shorts,/static/images/sports/527-motion-running-shorts.jpg
+509,SR-SPT-021,Enduro Resistance Band Set,Sports,Resistance Band Set,/static/images/sports/509-enduro-resistance-band-set.jpg
+491,SR-SPT-003,Kinetic Training T-Shirt,Sports,Training T-Shirt,/static/images/sports/491-kinetic-training-t-shirt.jpg
+545,SR-SPT-057,Arena Gym Duffel Bag,Sports,Gym Duffel Bag,/static/images/sports/545-arena-gym-duffel-bag.jpg
+567,SR-KID-019,Poppy Printed T-Shirt Set,Kids Wear,Printed T-Shirt Set,/static/images/kids-wear/567-poppy-printed-t-shirt-set.jpg
+549,SR-KID-001,Tiny Cotton Romper,Kids Wear,Cotton Romper,/static/images/kids-wear/549-tiny-cotton-romper.jpg
+603,SR-KID-055,Mini School Shorts Pack,Kids Wear,School Shorts Pack,/static/images/kids-wear/603-mini-school-shorts-pack.jpg
+585,SR-KID-037,Sunny Party Frock,Kids Wear,Party Frock,/static/images/kids-wear/585-sunny-party-frock.jpg
+550,SR-KID-002,Play Cotton Romper,Kids Wear,Cotton Romper,/static/images/kids-wear/550-play-cotton-romper.jpg
+604,SR-KID-056,Jolly School Shorts Pack,Kids Wear,School Shorts Pack,/static/images/kids-wear/604-jolly-school-shorts-pack.jpg
+586,SR-KID-038,Milo Party Frock,Kids Wear,Party Frock,/static/images/kids-wear/586-milo-party-frock.jpg
+568,SR-KID-020,Little Printed T-Shirt Set,Kids Wear,Printed T-Shirt Set,/static/images/kids-wear/568-little-printed-t-shirt-set.jpg
+551,SR-KID-003,Sprout Cotton Romper,Kids Wear,Cotton Romper,/static/images/kids-wear/551-sprout-cotton-romper.jpg
+605,SR-KID-057,Sunny School Shorts Pack,Kids Wear,School Shorts Pack,/static/images/kids-wear/605-sunny-school-shorts-pack.jpg
+587,SR-KID-039,Poppy Party Frock,Kids Wear,Party Frock,/static/images/kids-wear/587-poppy-party-frock.jpg
+569,SR-KID-021,Tiny Denim Dungaree,Kids Wear,Denim Dungaree,/static/images/kids-wear/569-tiny-denim-dungaree.jpg

@@ -1,0 +1,5 @@
+id,review_id,user_id,order_id,product_id,rating,review_text,sentiment_label,positive_score,neutral_score,negative_score,created_timestamp
+1,0473aee8-9de4-4b8c-a8cf-467d64e9e8aa,8,738,248,5,excellent product and easy to use,Positive,0.72,0.22,0.06,2026-05-07T21:20:41.260757
+2,795f4bef-bb21-4cf4-a4dd-87bde780d30c,8,721,431,1,worst product ever,Negative,0.07,0.21,0.72,2026-05-07T21:21:09.264914
+3,13f08796-626e-48cb-b096-926d772fd6ad,8,721,262,3,product is okay,Neutral,0.18,0.7,0.12,2026-05-07T21:21:28.325249
+4,dab90de4-bfc8-40fe-82a6-9d109652ed4e,8,716,20,5,very good product,Positive,0.72,0.22,0.06,2026-05-07T21:21:47.492355

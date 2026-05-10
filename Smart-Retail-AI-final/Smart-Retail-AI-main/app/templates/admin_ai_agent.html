@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container admin-assistant-page">
+    <style>
+        .admin-assistant-page {
+            max-width: 1380px;
+            margin-top: 42px;
+        }
+        .assistant-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .assistant-header h1 {
+            margin: 0;
+            color: #0f172a;
+            font-size: clamp(28px, 4vw, 42px);
+        }
+        .assistant-header p {
+            color: #64748b;
+            line-height: 1.65;
+            max-width: 760px;
+            margin: 10px 0 0;
+        }
+        .assistant-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 20px;
+        }
+        .assistant-card {
+            background: rgba(255,255,255,.96);
+            border: 1px solid rgba(148,163,184,.24);
+            border-radius: 8px;
+            box-shadow: 0 18px 45px rgba(15,23,42,.08);
+        }
+        .chat-shell {
+            display: grid;
+            grid-template-rows: 1fr auto;
+            min-height: 72vh;
+            overflow: hidden;
+        }
+        .chat-messages-admin {
+            padding: 22px;
+            overflow-y: auto;
+            background:
+                linear-gradient(135deg, rgba(37,99,235,.08), transparent 35%),
+                #f8fafc;
+        }
+        .assistant-message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: flex-start;
+        }
+        .assistant-message.user {
+            flex-direction: row-reverse;
+        }
+        .assistant-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            flex: 0 0 40px;
+            font-weight: 900;
+            color: white;
+            background: linear-gradient(135deg, #2563eb, #14b8a6);
+        }
+        .assistant-message.user .assistant-avatar {
+            background: #0f172a;
+        }
+        .assistant-bubble {
+            max-width: 78%;
+            padding: 13px 15px;
+            border-radius: 12px;
+            background: white;
+            color: #0f172a;
+            box-shadow: 0 8px 22px rgba(15,23,42,.08);
+            white-space: pre-wrap;
+            line-height: 1.55;
+        }
+        .assistant-message.user .assistant-bubble {
+            background: #2563eb;
+            color: white;
+        }
+        .chat-input-panel {
+            padding: 16px;
+            border-top: 1px solid #e2e8f0;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            background: white;
+        }
+        .chat-input-panel input {
+            padding: 13px 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+        }
+        .assistant-side {
+            padding: 20px;
+            height: fit-content;
+        }
+        .assistant-side h3 {
+            margin: 0 0 12px;
+            color: #0f172a;
+        }
+        .assistant-panel-section {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .assistant-panel-section:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: 0;
+        }
+        .prompt-grid {
+            display: grid;
+            gap: 8px;
+        }
+        .prompt-button {
+            border: 1px solid #dbe3ef;
+            background: #f8fafc;
+            color: #0f172a;
+            border-radius: 8px;
+            padding: 11px 12px;
+            text-align: left;
+            cursor: pointer;
+            font-weight: 700;
+            transition: border-color .2s ease, transform .2s ease, background .2s ease;
+        }
+        .prompt-button:hover {
+            transform: translateY(-2px);
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+        .insight-list,
+        .history-list {
+            display: grid;
+            gap: 8px;
+        }
+        .insight-item {
+            padding: 10px 11px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(20,184,166,.11), rgba(37,99,235,.08));
+            color: #0f172a;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .history-search {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .history-search input {
+            min-width: 0;
+            padding: 10px 11px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+        .history-item {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 11px;
+            background: #f8fafc;
+            text-align: left;
+            cursor: pointer;
+            color: #334155;
+        }
+        .history-item strong {
+            display: block;
+            color: #0f172a;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .history-item span {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .typing {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+        }
+        .typing span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #64748b;
+            animation: typingPulse 1s infinite ease-in-out;
+        }
+        .typing span:nth-child(2) { animation-delay: .15s; }
+        .typing span:nth-child(3) { animation-delay: .3s; }
+        @keyframes typingPulse {
+            0%, 100% { transform: translateY(0); opacity: .45; }
+            50% { transform: translateY(-4px); opacity: 1; }
+        }
+        @media (max-width: 980px) {
+            .assistant-layout,
+            .assistant-header {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+            .assistant-bubble { max-width: 88%; }
+        }
+        @media (max-width: 620px) {
+            .chat-input-panel { grid-template-columns: 1fr; }
+            .assistant-bubble { max-width: 100%; }
+        }
+    </style>
+
+    <div class="assistant-header">
+        <div>
+            <h1>Admin AI Agent</h1>
+            <p>Ask operational questions about orders, revenue, inventory, forecasting, anomaly signals, review sentiment, and retail recommendations. Every answer is generated from live SQLite ecommerce data and saved to chat history.</p>
+        </div>
+    </div>
+
+    <div class="assistant-layout">
+        <div class="assistant-card chat-shell">
+            <div id="chatMessages" class="chat-messages-admin">
+                <div class="assistant-message">
+                    <div class="assistant-avatar">AI</div>
+                    <div class="assistant-bubble">Hello. I am your Admin AI Agent. I can analyze sales, inventory, category revenue, anomaly signals, forecasts, and review sentiment from the database. Try a quick prompt or ask a specific business question.</div>
+                </div>
+            </div>
+            <div class="chat-input-panel">
+                <input id="chatInput" type="text" placeholder="Ask about orders, stock, revenue, forecasts, or delivery..." autocomplete="off" />
+                <button id="sendButton" class="btn" type="button" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+
+        <div class="assistant-card assistant-side">
+            <div class="assistant-panel-section">
+                <h3>Quick Prompts</h3>
+                <div class="prompt-grid" id="promptGrid">
+                    <button class="prompt-button" onclick="quickAsk('Which products are selling most?')">Top product analysis</button>
+                    <button class="prompt-button" onclick="quickAsk('Show low stock products')">Inventory suggestions</button>
+                    <button class="prompt-button" onclick="quickAsk('Which category generated highest revenue?')">Category revenue</button>
+                    <button class="prompt-button" onclick="quickAsk('Why did sales decrease this week?')">Sales decrease analysis</button>
+                    <button class="prompt-button" onclick="quickAsk('Show anomaly detected products')">Anomaly products</button>
+                    <button class="prompt-button" onclick="quickAsk('What are the next 7-day forecast trends?')">7 day forecast</button>
+                </div>
+            </div>
+
+            <div class="assistant-panel-section">
+                <h3>AI Insights</h3>
+                <div id="insightList" class="insight-list">
+                    <div class="insight-item">Ask a question to see database-backed operational insights.</div>
+                </div>
+            </div>
+
+            <div class="assistant-panel-section">
+                <h3>Search History</h3>
+                <div class="history-search">
+                    <input id="historySearch" type="search" placeholder="Search chats..." autocomplete="off" />
+                    <button class="btn btn-outline btn-small" type="button" onclick="loadHistory()">Search</button>
+                </div>
+                <div id="historyList" class="history-list">
+                    <div class="history-item"><strong>Loading history...</strong></div>
+                </div>
+                <button class="btn btn-outline" style="width:100%;margin-top:10px;" type="button" onclick="clearHistory()">Clear History</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendButton = document.getElementById('sendButton');
+let isProcessing = false;
+let conversationHistory = [];
+let historyTimer = null;
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function addMessage(text, role = 'assistant') {
+    const message = document.createElement('div');
+    message.className = `assistant-message ${role === 'user' ? 'user' : ''}`;
+    const label = role === 'user' ? 'You' : 'AI';
+    message.innerHTML = `
+        <div class="assistant-avatar">${label === 'You' ? 'You' : 'AI'}</div>
+        <div class="assistant-bubble">${escapeHtml(text)}</div>
+    `;
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function renderInsights(insights = []) {
+    const wrap = document.getElementById('insightList');
+    if (!wrap) return;
+    if (!insights.length) {
+        wrap.innerHTML = '<div class="insight-item">No additional insight was returned for this answer.</div>';
+        return;
+    }
+    wrap.innerHTML = insights.slice(0, 5).map(item => `<div class="insight-item">${escapeHtml(item)}</div>`).join('');
+}
+
+function addTyping() {
+    const typing = document.createElement('div');
+    typing.id = 'typingIndicator';
+    typing.className = 'assistant-message';
+    typing.innerHTML = `
+        <div class="assistant-avatar">AI</div>
+        <div class="assistant-bubble"><span class="typing"><span></span><span></span><span></span></span></div>
+    `;
+    chatMessages.appendChild(typing);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function removeTyping() {
+    const typing = document.getElementById('typingIndicator');
+    if (typing) typing.remove();
+}
+
+async function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text || isProcessing) return;
+
+    isProcessing = true;
+    sendButton.disabled = true;
+    chatInput.value = '';
+    addMessage(text, 'user');
+    addTyping();
+
+    try {
+        const response = await fetch('/api/admin/ai-agent/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text, history: conversationHistory.slice(-8) })
+        });
+        const data = await response.json();
+        removeTyping();
+        if (!response.ok || !data.success) {
+            addMessage(data.response || data.error || 'Assistant request failed.', 'assistant');
+        } else {
+            addMessage(data.response, 'assistant');
+            renderInsights(data.insights || []);
+            conversationHistory.push({ role: 'user', content: text });
+            conversationHistory.push({ role: 'assistant', content: data.response });
+            if (data.suggestions && data.suggestions.length) {
+                renderSuggestions(data.suggestions);
+            }
+            loadHistory();
+        }
+    } catch (error) {
+        removeTyping();
+        addMessage('Unable to reach the assistant service. Please try again after the server finishes restarting.', 'assistant');
+    } finally {
+        isProcessing = false;
+        sendButton.disabled = false;
+        chatInput.focus();
+    }
+}
+
+function renderSuggestions(suggestions) {
+    document.getElementById('promptGrid').innerHTML = suggestions.slice(0, 6).map(prompt => `
+        <button class="prompt-button" onclick="quickAsk('${escapeHtml(prompt).replace(/'/g, "\\'")}')">${escapeHtml(prompt)}</button>
+    `).join('');
+}
+
+function quickAsk(question) {
+    chatInput.value = question;
+    sendMessage();
+}
+
+chatInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') sendMessage();
+});
+
+async function loadHistory() {
+    const list = document.getElementById('historyList');
+    const search = document.getElementById('historySearch')?.value || '';
+    if (!list) return;
+    try {
+        const response = await fetch(`/api/admin/ai-agent/history?limit=20&search=${encodeURIComponent(search)}`);
+        const data = await response.json();
+        const rows = data.history || [];
+        list.innerHTML = rows.length ? rows.map(item => `
+            <button class="history-item" type="button" onclick="restoreHistory(${item.id})" data-chat-id="${item.id}" data-question="${escapeHtml(item.question)}" data-answer="${escapeHtml(item.answer)}">
+                <strong>${escapeHtml(item.question)}</strong>
+                <span>${escapeHtml(item.answer)}</span>
+            </button>
+        `).join('') : '<div class="history-item"><strong>No chats found</strong><span>Ask the assistant to start a history.</span></div>';
+    } catch (error) {
+        list.innerHTML = '<div class="history-item"><strong>Unable to load history</strong></div>';
+    }
+}
+
+function restoreHistory(id) {
+    const item = document.querySelector(`.history-item[data-chat-id="${id}"]`);
+    if (!item) return;
+    addMessage(item.dataset.question || '', 'user');
+    addMessage(item.dataset.answer || '', 'assistant');
+}
+
+async function clearHistory() {
+    const confirmed = window.confirm('Clear your admin AI chat history?');
+    if (!confirmed) return;
+    await fetch('/api/admin/ai-agent/history', { method: 'DELETE' });
+    loadHistory();
+}
+
+document.getElementById('historySearch')?.addEventListener('input', () => {
+    window.clearTimeout(historyTimer);
+    historyTimer = window.setTimeout(loadHistory, 250);
+});
+
+loadHistory();
+</script>
+{% endblock %}

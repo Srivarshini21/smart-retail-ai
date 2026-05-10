@@ -1,0 +1,471 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .product-listing-page {
+        width: 100%;
+        max-width: 100%;
+        padding: 0 24px 48px;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .products-page-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 440px);
+        align-items: center;
+        gap: 24px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: clamp(24px, 4vw, 42px) 0 24px;
+        padding: 22px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, .92);
+        box-shadow: var(--shadow-soft);
+        box-sizing: border-box;
+    }
+
+    .products-page-head h1 {
+        margin: 8px 0;
+        font-size: clamp(2rem, 4vw, 3.35rem);
+    }
+
+    .products-page-head p {
+        margin: 0;
+        color: var(--muted);
+        font-weight: 750;
+    }
+
+    .products-fullscreen-content {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .products-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0 0 24px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, .94);
+        box-sizing: border-box;
+    }
+
+    .category-products-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 24px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        align-items: stretch;
+        margin: 0 !important;
+        box-sizing: border-box;
+    }
+
+    .category-product-card {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, .96);
+        box-shadow: var(--shadow-soft);
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        box-sizing: border-box;
+    }
+
+    .category-product-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(15, 118, 110, .3);
+        box-shadow: var(--shadow);
+    }
+
+    .category-product-media {
+        display: grid;
+        min-width: 0;
+        overflow: hidden;
+        place-items: center;
+        aspect-ratio: 4 / 3.7;
+        border-bottom: 1px solid var(--border);
+        background: #f7f9f8;
+    }
+
+    .category-product-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 12px;
+    }
+
+    .category-product-copy {
+        display: grid;
+        grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr) auto;
+        gap: 9px;
+        min-width: 0;
+        padding: 15px;
+    }
+
+    .category-product-topline,
+    .category-rating-row,
+    .category-price-row,
+    .category-action-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .category-product-topline,
+    .category-action-row {
+        justify-content: space-between;
+    }
+
+    .category-product-topline .category {
+        color: var(--primary);
+        font-size: .75rem;
+        font-weight: 950;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .category-stock-note {
+        color: var(--muted);
+        font-size: .78rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .category-product-copy h2 {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.25;
+    }
+
+    .category-product-copy h2 a {
+        color: var(--text);
+    }
+
+    .category-product-copy p {
+        display: -webkit-box;
+        min-height: 2.6em;
+        margin: 0;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: .88rem;
+        font-weight: 650;
+        line-height: 1.45;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .category-stars {
+        color: #f59e0b;
+        font-size: .88rem;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+
+    .category-rating-row strong {
+        font-size: .88rem;
+    }
+
+    .category-rating-row a {
+        color: var(--muted);
+        font-size: .82rem;
+        font-weight: 850;
+        white-space: nowrap;
+    }
+
+    .category-price-row {
+        flex-wrap: wrap;
+    }
+
+    .category-price-row strong {
+        font-size: 1.25rem;
+    }
+
+    .category-mrp {
+        color: var(--muted);
+        font-size: .9rem;
+        font-weight: 750;
+        text-decoration: line-through;
+    }
+
+    .category-discount {
+        color: #047857;
+        font-size: .82rem;
+        font-weight: 950;
+    }
+
+    .category-delivery-row {
+        color: #344054;
+        font-size: .84rem;
+        font-weight: 850;
+    }
+
+    .category-action-row {
+        align-self: end;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .category-action-row form {
+        flex: 0 0 auto;
+        margin: 0;
+        min-width: 0;
+    }
+
+    .category-cart-button {
+        display: inline-grid;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        place-items: center;
+        border: 1px solid rgba(15, 118, 110, .18);
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 10px 22px rgba(15, 118, 110, .18);
+        transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .category-cart-button:hover {
+        transform: translateY(-1px);
+        background: var(--primary-strong);
+        box-shadow: 0 14px 26px rgba(15, 118, 110, .24);
+    }
+
+    .category-cart-button:focus-visible,
+    .category-details-link:focus-visible {
+        outline: 3px solid rgba(15, 118, 110, .18);
+        outline-offset: 3px;
+    }
+
+    .category-cart-button svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+    }
+
+    .category-details-link {
+        display: inline-flex;
+        width: auto;
+        min-width: 0;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 12px;
+        border: 1px solid rgba(15, 23, 42, .14);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .82);
+        color: var(--text);
+        font-size: .78rem;
+        font-weight: 900;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: border-color .18s ease, color .18s ease, background .18s ease;
+    }
+
+    .category-details-link:hover {
+        border-color: rgba(15, 118, 110, .32);
+        background: rgba(15, 118, 110, .06);
+        color: var(--primary);
+    }
+
+    @media (max-width: 1024px) {
+        .category-products-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .product-listing-page {
+            padding: 0 16px 36px;
+        }
+
+        .products-page-head {
+            grid-template-columns: 1fr;
+        }
+
+        .products-page-head {
+            padding: 18px;
+        }
+
+        .products-toolbar {
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+
+        .sort-pills {
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .category-products-grid {
+            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+        }
+    }
+</style>
+
+<section class="product-listing-page">
+    <div class="products-page-head">
+        <div>
+            <span class="tag">Shop catalog</span>
+            <h1>{% if selected_category %}{{ selected_category }}{% elif search_query %}Search results{% else %}All products{% endif %}</h1>
+            <p>
+                {% if search_query %}
+                    Showing matches for "{{ search_query }}".
+                {% elif selected_category %}
+                    Browse available products in {{ selected_category }}.
+                {% else %}
+                    Browse the full ShopNova catalog.
+                {% endif %}
+                {{ result_count }} products found.
+            </p>
+        </div>
+        <form class="site-search listing-search" action="/products" method="get" data-search-form>
+            {% if selected_category_slug %}
+            <input type="hidden" name="category" value="{{ selected_category_slug }}" />
+            {% endif %}
+            <input data-search-input type="search" name="q" value="{{ search_query }}" placeholder="Search within products..." autocomplete="off" />
+            <button class="search-submit" type="submit">Search</button>
+            <div class="search-suggestions hidden" data-search-suggestions></div>
+        </form>
+    </div>
+
+    <div class="products-fullscreen-content">
+            <div class="products-toolbar">
+                <span>
+                    {% if result_count %}
+                        Showing {{ page_start }}-{{ page_end }} of {{ result_count }} live products
+                    {% else %}
+                        0 live products
+                    {% endif %}
+                </span>
+                <div class="sort-pills" aria-label="Sort controls">
+                    <button type="button" data-sort-products="featured">Featured</button>
+                    <button type="button" data-sort-products="price-low">Price low</button>
+                    <button type="button" data-sort-products="price-high">Price high</button>
+                    <button type="button" data-sort-products="rating">Top rated</button>
+                </div>
+            </div>
+
+            {% if products %}
+            <div class="category-products-grid" data-sortable-grid>
+                {% for product in products %}
+                {% set discount = 10 + ((product.id or 1) % 18) %}
+                {% set mrp = product.price * (100 / (100 - discount)) %}
+                <article
+                    class="category-product-card"
+                    data-product-card
+                    data-price="{{ product.price }}"
+                    data-rating="{{ product.rating }}"
+                    data-stock="{{ product.stock }}"
+                    data-search-text="{{ product.name }} {{ product.category }} {{ product.description }}"
+                >
+                    <a class="category-product-media" href="/product/{{ product.id }}">
+                        <img
+                            src="{{ product.image }}"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                            data-smart-image
+                            data-product-id="{{ product.id }}"
+                            data-product-name="{{ product.name|e }}"
+                            data-product-category="{{ product.category|e }}"
+                            data-uploaded-image="{% if product.image_url or product.image_blob_name %}1{% else %}0{% endif %}"
+                        />
+                    </a>
+                    <div class="category-product-copy">
+                        <div class="category-product-topline">
+                            <span class="category">{{ product.category }}</span>
+                            <span class="category-stock-note">{{ product.stock }} in stock</span>
+                        </div>
+                        <h2><a href="/product/{{ product.id }}">{{ product.name }}</a></h2>
+                        <p>{{ product.description }}</p>
+                        <div class="category-rating-row" aria-label="{{ product.rating }} out of 5 rating">
+                            <span class="category-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                            <strong>{{ product.rating }}</strong>
+                            <a href="/product/{{ product.id }}">{{ product.review_count }} reviews</a>
+                        </div>
+                        <div class="category-price-row">
+                            <strong>&#8377;{{ '%.0f'|format(product.price) }}</strong>
+                            <span class="category-mrp">&#8377;{{ '%.0f'|format(mrp) }}</span>
+                            <span class="category-discount">{{ discount }}% off</span>
+                        </div>
+                        <div class="category-delivery-row">{{ product.delivery_info }}</div>
+                        <div class="category-action-row">
+                            <form method="post" action="/cart/add/{{ product.id }}">
+                                <input type="hidden" name="quantity" value="1" />
+                                <button class="category-cart-button" type="submit" title="Add to Cart" aria-label="Add to Cart">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6.5 6h14l-1.6 8.2a2 2 0 0 1-2 1.6H9a2 2 0 0 1-2-1.7L5.8 3.5H3" />
+                                        <path d="M10 20h.01" />
+                                        <path d="M17 20h.01" />
+                                        <path d="M12 10h4" />
+                                        <path d="M14 8v4" />
+                                    </svg>
+                                </button>
+                            </form>
+                            <a class="category-details-link" href="/product/{{ product.id }}">View Details</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% if pagination.total_pages > 1 %}
+            <nav class="catalog-pagination" aria-label="Product pages">
+                <a
+                    class="pagination-btn {% if not pagination.has_previous %}disabled{% endif %}"
+                    href="{% if pagination.has_previous %}{{ pagination.base_url }}page={{ pagination.previous_page }}{% else %}#{% endif %}"
+                    aria-disabled="{% if pagination.has_previous %}false{% else %}true{% endif %}"
+                >Previous</a>
+                <div class="pagination-pages">
+                    {% for page_num in pagination.page_numbers %}
+                        {% if page_num == pagination.current_page %}
+                        <span class="active" aria-current="page">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ pagination.base_url }}page={{ page_num }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <a
+                    class="pagination-btn {% if not pagination.has_next %}disabled{% endif %}"
+                    href="{% if pagination.has_next %}{{ pagination.base_url }}page={{ pagination.next_page }}{% else %}#{% endif %}"
+                    aria-disabled="{% if pagination.has_next %}false{% else %}true{% endif %}"
+                >Next</a>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="detail-card empty-state premium-empty">
+                <h2>No products found</h2>
+                <p>Try a product name such as jeans, serum, mouse, sneakers or oats.</p>
+                <a class="btn" href="/products">Reset Search</a>
+            </div>
+            {% endif %}
+    </div>
+</section>
+{% endblock %}

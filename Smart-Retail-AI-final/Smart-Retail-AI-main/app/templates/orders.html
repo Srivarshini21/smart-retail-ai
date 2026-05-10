@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container section orders-review-page">
+  <div class="section-head">
+    <div>
+      <span class="tag">Order desk</span>
+      <h2>My Orders</h2>
+      <p>Track shipments, download invoices and review delivered products.</p>
+    </div>
+    <a class="btn btn-outline" href="/products">Shop Again</a>
+  </div>
+
+  <div id="review-toast" class="review-toast hidden" role="status" aria-live="polite"></div>
+
+  <div class="order-list premium-order-list">
+    {% for order in orders %}
+    <div class="order-shell premium-order-shell">
+      <div class="order-card-grid">
+        <a href="/orders/{{ order.order_number }}" class="order-identity">
+          <span class="tag">Order</span>
+          <h3>{{ order.order_number }}</h3>
+          <p>Tracking: {{ order.tracking_id }}</p>
+          <p>Payment: {{ order.payment_method }} | {{ order.payment_status }}</p>
+        </a>
+        <div class="order-status-block">
+          <strong>{{ order.status }}</strong>
+          <p>&#8377;{{ '%.0f'|format(order.total_amount) }}</p>
+          <span>Return: {{ order.return_status }}</span>
+        </div>
+        <div class="order-actions-inline">
+          <a class="btn btn-outline" href="/orders/{{ order.order_number }}">Track Order</a>
+          <a class="btn" href="/orders/{{ order.order_number }}/invoice.txt">Invoice</a>
+          {% if order.status == "Delivered" and order.return_status == "Not Requested" %}
+          <form method="post" action="/orders/{{ order.order_number }}/return" class="inline-form">
+            <button class="btn danger-btn" type="submit">Return</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if order.status == "Delivered" %}
+      <div class="review-reminder-card">
+        <div>
+          <span class="review-kicker">Review reminder</span>
+          <h4>How did these delivered items work out?</h4>
+        </div>
+        <span>{{ order.items|length }} item{% if order.items|length != 1 %}s{% endif %} ready for feedback</span>
+      </div>
+
+      <div class="order-review-grid">
+        {% for item in order.items %}
+        {% set review = review_lookup.get(order.id ~ ':' ~ item.product_id) %}
+        <article class="order-review-card{% if review %} reviewed{% endif %}" data-review-card data-order-id="{{ order.id }}" data-product-id="{{ item.product_id }}" data-product-name="{{ item.product_name|e }}">
+          <div class="review-product-copy">
+            <strong>{{ item.product_name }}</strong>
+            <span>Qty {{ item.quantity }} | Size {{ item.size }}</span>
+          </div>
+
+          {% if review %}
+          <div class="review-submitted-state">
+            <span class="review-state-label">Review Submitted</span>
+            <span class="sentiment-pill sentiment-{{ review.sentiment_label|lower }}">{{ review.sentiment_label }}</span>
+            <span class="submitted-rating">Rating {{ review.rating }}/5</span>
+          </div>
+          {% else %}
+          <button
+            class="btn btn-small review-open-btn"
+            type="button"
+            data-review-open
+            data-order-id="{{ order.id }}"
+            data-product-id="{{ item.product_id }}"
+            data-product-name="{{ item.product_name|e }}"
+          >
+            Write Review
+          </button>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state premium-empty detail-card">
+      <h2>No orders yet</h2>
+      <p>Your purchases, tracking status and review prompts will appear here.</p>
+      <a class="btn" href="/products">Start Shopping</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="review-modal hidden" data-review-modal aria-hidden="true">
+  <div class="review-modal-backdrop" data-review-close></div>
+  <section class="review-dialog" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <button class="review-close" type="button" data-review-close aria-label="Close review form">x</button>
+    <span class="review-kicker">Customer review</span>
+    <h2 id="review-modal-title">Write Review</h2>
+    <p data-review-product-name>Share your experience with this delivered product.</p>
+
+    <form id="review-form" class="review-form">
+      <input type="hidden" name="order_id" id="review-order-id" />
+      <input type="hidden" name="product_id" id="review-product-id" />
+      <input type="hidden" name="rating" id="review-rating" />
+
+      <label>Rating</label>
+      <div class="star-picker" role="radiogroup" aria-label="Review rating">
+        {% for star in range(1, 6) %}
+        <button class="star-button" type="button" data-star="{{ star }}" aria-label="{{ star }} star">&#9733;</button>
+        {% endfor %}
+      </div>
+
+      <label for="review-text">Review</label>
+      <textarea id="review-text" name="review_text" rows="5" maxlength="2000" placeholder="Tell us what stood out, what could improve, and whether you would recommend it."></textarea>
+
+      <div class="review-form-message" data-review-message></div>
+      <button class="btn review-submit-btn" type="submit" data-review-submit>Submit Review</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

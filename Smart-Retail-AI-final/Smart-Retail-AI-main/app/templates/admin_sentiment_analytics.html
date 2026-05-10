@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container sentiment-admin-page">
+  <div class="admin-module-head">
+    <div>
+      <span class="tag">Customer Sentiment Analytics</span>
+      <h1>Review Intelligence</h1>
+      <p>Azure AI Language sentiment signals from verified delivered-order reviews.</p>
+    </div>
+    <div class="module-action-row">
+      <span class="soft-status">Updated {{ analytics.generated_at[:19].replace('T', ' ') }}</span>
+      <a class="btn btn-outline" href="/admin/analytics">Sales Analytics</a>
+    </div>
+  </div>
+
+  <div class="sentiment-kpi-grid">
+    <article class="sentiment-kpi kpi-total">
+      <span>Total reviews</span>
+      <strong>{{ analytics.cards.total_reviews }}</strong>
+      <small>Verified purchases only</small>
+    </article>
+    <article class="sentiment-kpi kpi-positive">
+      <span>Positive</span>
+      <strong>{{ analytics.cards.positive_percentage }}%</strong>
+      <small>Customer satisfaction</small>
+    </article>
+    <article class="sentiment-kpi kpi-neutral">
+      <span>Neutral</span>
+      <strong>{{ analytics.cards.neutral_percentage }}%</strong>
+      <small>Mixed feedback</small>
+    </article>
+    <article class="sentiment-kpi kpi-negative">
+      <span>Negative</span>
+      <strong>{{ analytics.cards.negative_percentage }}%</strong>
+      <small>Needs attention</small>
+    </article>
+    <article class="sentiment-kpi kpi-rating">
+      <span>Average rating</span>
+      <strong>{{ analytics.cards.average_rating }}</strong>
+      <small>Out of 5 stars</small>
+    </article>
+  </div>
+
+  <div class="sentiment-dashboard-grid">
+    <section class="sentiment-panel">
+      <div class="panel-title-row">
+        <div>
+          <h2>Sentiment Distribution</h2>
+          <p>Positive, neutral, and negative share.</p>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="sentimentDistributionChart"></canvas></div>
+    </section>
+
+    <section class="sentiment-panel">
+      <div class="panel-title-row">
+        <div>
+          <h2>Sentiment Trends</h2>
+          <p>Daily review sentiment over time.</p>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="sentimentTrendChart"></canvas></div>
+    </section>
+  </div>
+
+  <div class="sentiment-dashboard-grid lower">
+    <section class="sentiment-panel">
+      <div class="panel-title-row">
+        <div>
+          <h2>Review Growth</h2>
+          <p>Daily and cumulative submitted reviews.</p>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="reviewGrowthChart"></canvas></div>
+    </section>
+
+    <section class="sentiment-panel">
+      <div class="panel-title-row">
+        <div>
+          <h2>Product Sentiment Comparison</h2>
+          <p>Review sentiment by product.</p>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="productSentimentChart"></canvas></div>
+    </section>
+  </div>
+
+  <div class="sentiment-dashboard-grid insight-row">
+    <section class="sentiment-panel">
+      <div class="panel-title-row">
+        <div>
+          <h2>AI Insights</h2>
+          <p>Business signals generated from review sentiment.</p>
+        </div>
+      </div>
+      <div class="insight-list">
+        {% for insight in analytics.insights %}
+        <div class="insight-card">{{ insight }}</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="sentiment-panel">
+      <div class="panel-title-row">
+        <div>
+          <h2>Sentiment Mix</h2>
+          <p>Confidence-weighted review counts.</p>
+        </div>
+      </div>
+      <div class="sentiment-mix-list">
+        {% for item in analytics.sentiment_distribution %}
+        <div class="sentiment-mix-row">
+          <span class="sentiment-pill sentiment-{{ item.label|lower }}">{{ item.label }}</span>
+          <strong>{{ item.count }}</strong>
+          <div class="sentiment-meter"><span style="width: {{ item.percentage }}%; background: {{ item.color }};"></span></div>
+          <small>{{ item.percentage }}%</small>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="sentiment-panel">
+    <div class="panel-title-row">
+      <div>
+        <h2>Recent Reviews</h2>
+        <p>Latest verified customer reviews with Azure sentiment labels.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Rating</th>
+            <th>Sentiment</th>
+            <th>Confidence</th>
+            <th>Review</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for review in analytics.recent_reviews %}
+          <tr>
+            <td>{{ review.user_name }}</td>
+            <td>{{ review.product_name }}</td>
+            <td>{{ review.rating }}/5</td>
+            <td><span class="sentiment-pill sentiment-{{ review.sentiment_label|lower }}">{{ review.sentiment_label }}</span></td>
+            <td>
+              P {{ '%.2f'|format(review.positive_score) }}<br />
+              N {{ '%.2f'|format(review.neutral_score) }}<br />
+              Neg {{ '%.2f'|format(review.negative_score) }}
+            </td>
+            <td>{{ review.review_text }}</td>
+            <td>{{ review.created_timestamp[:10] if review.created_timestamp else '' }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7">No customer reviews have been submitted yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const sentimentAnalytics = {{ analytics | tojson }};
+const sentimentColors = {
+  Positive: "#059669",
+  Neutral: "#d97706",
+  Negative: "#e11d48"
+};
+
+function createChart(id, config) {
+  const canvas = document.getElementById(id);
+  if (!canvas || !window.Chart) return;
+  new Chart(canvas.getContext("2d"), config);
+}
+
+createChart("sentimentDistributionChart", {
+  type: "doughnut",
+  data: {
+    labels: sentimentAnalytics.sentiment_distribution.map(item => item.label),
+    datasets: [{
+      data: sentimentAnalytics.sentiment_distribution.map(item => item.count),
+      backgroundColor: sentimentAnalytics.sentiment_distribution.map(item => item.color),
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: "68%",
+    plugins: { legend: { position: "bottom" } }
+  }
+});
+
+createChart("sentimentTrendChart", {
+  type: "line",
+  data: {
+    labels: sentimentAnalytics.sentiment_trends.map(item => item.date.slice(5)),
+    datasets: [
+      {
+        label: "Positive",
+        data: sentimentAnalytics.sentiment_trends.map(item => item.positive),
+        borderColor: sentimentColors.Positive,
+        backgroundColor: "rgba(5, 150, 105, .12)",
+        tension: .35
+      },
+      {
+        label: "Neutral",
+        data: sentimentAnalytics.sentiment_trends.map(item => item.neutral),
+        borderColor: sentimentColors.Neutral,
+        backgroundColor: "rgba(217, 119, 6, .12)",
+        tension: .35
+      },
+      {
+        label: "Negative",
+        data: sentimentAnalytics.sentiment_trends.map(item => item.negative),
+        borderColor: sentimentColors.Negative,
+        backgroundColor: "rgba(225, 29, 72, .12)",
+        tension: .35
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+  }
+});
+
+createChart("reviewGrowthChart", {
+  type: "line",
+  data: {
+    labels: sentimentAnalytics.review_growth.map(item => item.date.slice(5)),
+    datasets: [
+      {
+        label: "Daily reviews",
+        data: sentimentAnalytics.review_growth.map(item => item.reviews),
+        borderColor: "#2563eb",
+        backgroundColor: "rgba(37, 99, 235, .14)",
+        tension: .35,
+        fill: true
+      },
+      {
+        label: "Cumulative",
+        data: sentimentAnalytics.review_growth.map(item => item.cumulative),
+        borderColor: "#0f766e",
+        backgroundColor: "rgba(15, 118, 110, .08)",
+        tension: .35,
+        fill: true
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+  }
+});
+
+createChart("productSentimentChart", {
+  type: "bar",
+  data: {
+    labels: sentimentAnalytics.product_sentiment_comparison.map(item => item.product_name),
+    datasets: [
+      {
+        label: "Positive",
+        data: sentimentAnalytics.product_sentiment_comparison.map(item => item.positive),
+        backgroundColor: sentimentColors.Positive
+      },
+      {
+        label: "Neutral",
+        data: sentimentAnalytics.product_sentiment_comparison.map(item => item.neutral),
+        backgroundColor: sentimentColors.Neutral
+      },
+      {
+        label: "Negative",
+        data: sentimentAnalytics.product_sentiment_comparison.map(item => item.negative),
+        backgroundColor: sentimentColors.Negative
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { stacked: true },
+      y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+    }
+  }
+});
+</script>
+{% endblock %}
